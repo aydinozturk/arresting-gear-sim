@@ -1,0 +1,49 @@
+
+kaciklik 0.0 m   (hucre: kacis m / tepe g; * = KALDI)
+  kutle \ hiz             52            60            68            76
+        8000      67.8/2.96*    84.0/3.12*    99.0/3.35*   104.2/3.85*
+       12000      67.3/3.02     83.4/3.01     98.4/3.23    102.9/3.92*
+       16000      66.8/3.10     82.9/3.12     97.8/3.28    101.9/3.90 
+       20000      66.7/3.15     82.8/3.22     97.7/3.35    101.9/3.90 
+       24000      66.9/3.25     83.0/3.24     97.8/3.37    101.9/4.00 
+
+kaciklik 3.0 m   (hucre: kacis m / tepe g; * = KALDI)
+  kutle \ hiz             52            60            68            76
+        8000      67.8/2.95     84.0/3.08*    99.2/3.10*   104.1/3.94*
+       12000      67.3/3.01     83.4/3.07     98.6/3.23    102.6/3.81*
+       16000      66.8/3.10     82.9/3.12     97.9/3.28    102.0/3.92 
+       20000      66.7/3.16     82.8/3.22     97.7/3.35    101.9/3.90 
+       24000      66.9/3.25     83.0/3.24*    97.9/3.38    101.9/4.00 
+
+KALANLAR:
+    8000 kg   52 m/s y0 0.0 : RMS                    kacis 67.8 g 2.96 RMS 3.03 kanca 327 kN
+    8000 kg   60 m/s y0 0.0 : RMS                    kacis 84.0 g 3.12 RMS 3.05 kanca 339 kN
+    8000 kg   68 m/s y0 0.0 : RMS                    kacis 99.0 g 3.35 RMS 3.29 kanca 357 kN
+    8000 kg   76 m/s y0 0.0 : runout,RMS             kacis 104.2 g 3.85 RMS 5.40 kanca 396 kN
+   12000 kg   76 m/s y0 0.0 : RMS                    kacis 102.9 g 3.92 RMS 4.17 kanca 556 kN
+    8000 kg   60 m/s y0 3.0 : RMS                    kacis 84.0 g 3.08 RMS 3.10 kanca 336 kN
+    8000 kg   68 m/s y0 3.0 : RMS                    kacis 99.2 g 3.10 RMS 3.36 kanca 338 kN
+    8000 kg   76 m/s y0 3.0 : runout,RMS             kacis 104.1 g 3.94 RMS 5.23 kanca 404 kN
+   12000 kg   76 m/s y0 3.0 : RMS                    kacis 102.6 g 3.81 RMS 3.68 kanca 542 kN
+   24000 kg   60 m/s y0 3.0 : RMS                    kacis 83.0 g 3.24 RMS 3.15 kanca 857 kN
+
+30 / 40 nokta GECTI
+
+BOYUTLANDIRMA — zarfin tamaminda en buyuk deger (kutle, hiz, kaciklik):
+  Motor torku (frenleme) [kN.m]                220.00   (16000 kg, 76 m/s, 0.0 m)
+  Motor torku (destek/motorlama) [kN.m]        220.00   ( 8000 kg, 52 m/s, 0.0 m)
+  Motor gucu (rejeneratif) [MW]                 12.36   (24000 kg, 76 m/s, 3.0 m)
+  Motor gucu (motorlama) [MW]                   25.12   ( 8000 kg, 76 m/s, 3.0 m)
+  Motor akimi [A]                             3666.67   ( 8000 kg, 52 m/s, 0.0 m)
+  Fren torku [kN.m]                            106.43   (24000 kg, 76 m/s, 3.0 m)
+  Fren enerjisi (taraf) [MJ]                     1.19   (24000 kg, 76 m/s, 3.0 m)
+  Turbin torku [kN.m]                          314.89   (24000 kg, 76 m/s, 3.0 m)
+  Turbin enerjisi (taraf) [MJ]                  31.39   (20000 kg, 76 m/s, 3.0 m)
+  Mil hizi [rpm]                              1128.73   ( 8000 kg, 76 m/s, 3.0 m)
+  Enerji bosaltma gucu [MW]                     16.88   (24000 kg, 68 m/s, 0.0 m)
+  Enerji bosaltma enerjisi [MJ]                 15.48   (24000 kg, 52 m/s, 0.0 m)
+  Halat gerilimi (taraf) [kN]                  878.24   (24000 kg, 76 m/s, 3.0 m)
+  DC bara tepe [V]                            7118.59   (24000 kg, 68 m/s, 0.0 m)
+  Halat bosaltimi (taraf) [m]                   92.83   ( 8000 kg, 76 m/s, 3.0 m)
+
+-> out/aagsim/envelope.csv

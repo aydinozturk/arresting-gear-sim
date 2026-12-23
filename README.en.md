@@ -46,6 +46,21 @@ python3 sweeps/sweep_timing.py   # the full timing/network/power sweep suite (~1
 The interactive bench runs in the browser: **[aag.aydinozturk.com](https://aag.aydinozturk.com)**. For offline use, just download
 [`ui/simulator.html`](ui/simulator.html) — single file, nothing to install.
 
+### Design simulator (`aagsim/`)
+
+A second package for sizing your own arresting system: two separate shafts, water-twister
+plate, mechanical brake driven by a backup controller (BSC), speed/offset estimation from
+the encoders, engagement assist, retract and cycle time. A design is a JSON file; the
+envelope, fault matrix and recovery sequence are one command each. Details (in Turkish):
+[`docs/tasarim-simulatoru.md`](docs/tasarim-simulatoru.md).
+
+```bash
+python3 -m aagsim arrest --mass 12000 --speed 64 --offset 3
+python3 -m aagsim envelope --design designs/ornek-hafif-kose.json
+python3 -m aagsim faults
+python3 -m aagsim recovery
+```
+
 ---
 
 ## What it models
@@ -206,6 +221,8 @@ gates them:
 | [`docs/design.md`](docs/design.md) | design document (Turkish) |
 | [`docs/rt-work-items.md`](docs/rt-work-items.md) | **the actual output**: 14 real-time software work items, each tied to a measurement (Turkish) |
 | [`out/`](out) | generated results — every table in the docs comes from these files |
+| [`aagsim/`](aagsim) | **design simulator**: two shafts, brake/BSC, estimation, cycle time — see [`docs/tasarim-simulatoru.md`](docs/tasarim-simulatoru.md) |
+| [`designs/`](designs) | design JSON files (`aagsim`) |
 
 ## What the simulation cannot answer
 
