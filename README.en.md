@@ -2,7 +2,7 @@
 
 *English · [Türkçe](README.md)*
 
-**[▶ Open the live simulation](https://aag.aydinozturk.com)**
+**[▶ Open the design bench](https://aag.aydinozturk.com)** · [real-time software bench (v1)](https://aag.aydinozturk.com/simulator.html)
 
 A closed-loop simulation of a carrier aircraft **arresting gear**, written to answer a
 software question rather than a physics one: **which real-time properties actually matter,
@@ -21,7 +21,7 @@ Pure Python standard library. **No dependencies, no build step.**
 > [`aag/params.py`](aag/params.py) is an assumption, marked as such. Read the results as
 > *relative sensitivities* of this architecture, never as validation of a real system.
 
-![The bench during a nominal arrest](docs/img/bench-nominal.jpg)
+![Design bench: two pendant arms, torque split on both shafts, acceptance criteria](docs/img/tasarim-tezgah.jpg)
 
 ---
 
@@ -51,7 +51,8 @@ The interactive bench runs in the browser: **[aag.aydinozturk.com](https://aag.a
 A second package for sizing your own arresting system: two separate shafts, water-twister
 plate, mechanical brake driven by a backup controller (BSC), speed/offset estimation from
 the encoders, engagement assist, retract and cycle time. A design is a JSON file; the
-envelope, fault matrix and recovery sequence are one command each. Details (in Turkish):
+envelope, fault matrix and recovery sequence are one command each. The same model runs in
+the browser (see [Interactive benches](#interactive-benches)). Details (in Turkish):
 [`docs/tasarim-simulatoru.md`](docs/tasarim-simulatoru.md).
 
 ```bash
@@ -179,7 +180,30 @@ Weight estimation error is asymmetric: underestimating by 4000 kg fails, overest
 
 ---
 
-## Interactive bench
+## Interactive benches
+
+### Design bench (v2) — [`ui/tasarim.html`](ui/tasarim.html)
+
+The two-shaft `aagsim` model in the browser. The deck view draws both pendant arms separately
+(width = that side's cable tension), the aircraft can engage off-centre and the lateral force is
+shown as an arrow. It shows the instantaneous torque split on the port and starboard shafts
+(water twister / motor / brake), the estimated speed and offset, acceptance criteria, an event
+strip (faults, BSC takeover, brake active, v₀ estimate instants), six charts, energy split,
+cycle time and a sizing table.
+
+Three design studies run in the browser: the **envelope** (weight × engaging speed, 160 arrests,
+heat map and sizing maxima; click a cell to open that arrest), the **fault matrix** (nine faults)
+and the **recovery sequence** (cycle time and water temperature). Designs can be downloaded and
+loaded as JSON in the same format as the Python package.
+
+The engine ([`ui/aagsim.js`](ui/aagsim.js)) is a line-by-line port of the Python package.
+`python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs` runs 21 cases and a recovery
+sequence in both languages and compares 1215 numbers; there is currently no difference
+(relative tolerance 10⁻⁶). The Pages workflow runs this check before every deploy.
+
+### Real-time software bench (v1) — [`ui/simulator.html`](ui/simulator.html)
+
+![The v1 bench during a nominal arrest](docs/img/bench-nominal.jpg)
 
 [`ui/simulator.html`](ui/simulator.html) is a single self-contained HTML file: top-down deck
 view with the cable and the aircraft animated, live telemetry, acceptance criteria, a
