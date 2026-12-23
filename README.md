@@ -48,6 +48,20 @@ Etkileşimli tezgâh tarayıcıda çalışıyor: **[aag.aydinozturk.com](https:/
 [`ui/simulator.html`](ui/simulator.html) dosyasını indirmeniz yeterli — tek dosya, kurulum
 gerektirmez.
 
+### Tasarım simülatörü (`aagsim/`)
+
+Kendi yakalama sisteminizi boyutlandırmak için ikinci bir paket: iki ayrı mil, su türbini
+plakası, mekanik fren + yedek kontrolcü (BSC), enkoderden hız/kaçıklık kestirimi,
+angajman desteği, geri sarma ve çevrim süresi. Tasarım bir JSON dosyası; zarf, arıza
+matrisi ve ardışık iniş tek komut. Ayrıntılar: [`docs/tasarim-simulatoru.md`](docs/tasarim-simulatoru.md).
+
+```bash
+python3 -m aagsim arrest --mass 12000 --speed 64 --offset 3
+python3 -m aagsim envelope --design designs/ornek-hafif-kose.json
+python3 -m aagsim faults
+python3 -m aagsim recovery
+```
+
 ---
 
 ## Ne modelleniyor
@@ -208,6 +222,8 @@ kapıda tutuyor:
 | [`docs/design.md`](docs/design.md) | tasarım dokümanı |
 | [`docs/rt-work-items.md`](docs/rt-work-items.md) | **asıl çıktı**: her biri bir ölçüme bağlı 14 gerçek zamanlı yazılım iş maddesi |
 | [`out/`](out) | üretilen sonuçlar — dökümandaki her tablo bu dosyalardan geliyor |
+| [`aagsim/`](aagsim) | **tasarım simülatörü**: iki mil, fren/BSC, kestirim, çevrim süresi — bkz. [`docs/tasarim-simulatoru.md`](docs/tasarim-simulatoru.md) |
+| [`designs/`](designs) | tasarım JSON dosyaları (`aagsim`) |
 
 ## Simülasyonun cevaplayamadıkları
 

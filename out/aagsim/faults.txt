@@ -1,0 +1,47 @@
+
+22000 kg, 65 m/s, kaciklik 0.0 m
+  ariza yok                      GECTI                    kacis   97.6  g 3.05  RMS  2.13  fren   17 kN.m
+  PCS kaybi t=0.3 s              KALDI: RMS               kacis   99.3  g 3.08  RMS  4.22  fren  237 kN.m
+  PCS kaybi t=1.2 s              GECTI                    kacis   98.0  g 3.05  RMS  2.60  fren  237 kN.m
+  iskele motoru t=0.3 s          GECTI                    kacis   98.1  g 3.09  RMS  2.85  fren  237 kN.m
+  iskele turbini t=0.3 s         GECTI                    kacis   97.6  g 3.04  RMS  2.02  fren   18 kN.m
+  iskele turbini, TANINMAZ       KALDI: runout,RMS        kacis  141.3  g 2.47  RMS 22.19  fren   15 kN.m
+  AEC cokmesi t=0.5 s            GECTI                    kacis   97.6  g 3.04  RMS  2.11  fren   17 kN.m
+  iskele freni yok + PCS 0.3 s   KALDI: runout,RMS        kacis  113.8  g 2.94  RMS  9.25  fren  236 kN.m
+  agirlik -4000 kg               KALDI: RMS               kacis  100.9  g 2.74  RMS  4.69  fren    0 kN.m
+
+12000 kg, 62 m/s, kaciklik 0.0 m
+  ariza yok                      GECTI                    kacis   83.4  g 3.24  RMS  2.65  fren    0 kN.m
+  PCS kaybi t=0.3 s              GECTI                    kacis   83.6  g 3.14  RMS  2.94  fren  156 kN.m
+  PCS kaybi t=1.2 s              KALDI: RMS               kacis   84.5  g 3.24  RMS  3.94  fren  156 kN.m
+  iskele motoru t=0.3 s          GECTI                    kacis   83.5  g 3.15  RMS  2.78  fren  156 kN.m
+  iskele turbini t=0.3 s         GECTI                    kacis   83.3  g 3.33  RMS  2.55  fren    0 kN.m
+  iskele turbini, TANINMAZ       KALDI: RMS               kacis   86.4  g 3.07  RMS  6.05  fren    0 kN.m
+  AEC cokmesi t=0.5 s            GECTI                    kacis   83.4  g 3.24  RMS  2.62  fren    0 kN.m
+  iskele freni yok + PCS 0.3 s   KALDI: runout,RMS        kacis  109.3  g 2.52  RMS 12.92  fren  155 kN.m
+  agirlik -4000 kg               KALDI: RMS               kacis   96.7  g 2.71  RMS 10.73  fren    0 kN.m
+
+16000 kg, 68 m/s, kaciklik 3.0 m
+  ariza yok                      GECTI                    kacis   97.9  g 3.28  RMS  2.17  fren    0 kN.m
+  PCS kaybi t=0.3 s              GECTI                    kacis   98.4  g 3.25  RMS  2.85  fren  195 kN.m
+  PCS kaybi t=1.2 s              KALDI: RMS               kacis   98.5  g 3.27  RMS  3.02  fren  195 kN.m
+  iskele motoru t=0.3 s          GECTI                    kacis   98.1  g 3.27  RMS  2.56  fren  195 kN.m
+  iskele turbini t=0.3 s         GECTI                    kacis   97.8  g 3.27  RMS  1.98  fren    0 kN.m
+  iskele turbini, TANINMAZ       KALDI: runout,RMS        kacis  105.0  g 3.17  RMS  8.98  fren    0 kN.m
+  AEC cokmesi t=0.5 s            GECTI                    kacis   97.9  g 3.28  RMS  2.14  fren    0 kN.m
+  iskele freni yok + PCS 0.3 s   KALDI: runout,RMS        kacis  118.6  g 2.94  RMS 11.05  fren  195 kN.m
+  agirlik -4000 kg               KALDI: runout,RMS        kacis  106.1  g 2.84  RMS  8.14  fren    0 kN.m
+
+24000 kg, 60 m/s, kaciklik 0.0 m
+  ariza yok                      GECTI                    kacis   83.0  g 3.24  RMS  2.90  fren   49 kN.m
+  PCS kaybi t=0.3 s              GECTI                    kacis   82.9  g 3.14  RMS  2.67  fren  250 kN.m
+  PCS kaybi t=1.2 s              KALDI: RMS               kacis   83.5  g 3.26  RMS  3.51  fren  250 kN.m
+  iskele motoru t=0.3 s          GECTI                    kacis   83.0  g 3.18  RMS  2.82  fren  250 kN.m
+  iskele turbini t=0.3 s         KALDI: RMS               kacis   83.1  g 3.36  RMS  3.24  fren   57 kN.m
+  iskele turbini, TANINMAZ       KALDI: RMS               kacis   84.9  g 3.28  RMS  5.18  fren   56 kN.m
+  AEC cokmesi t=0.5 s            GECTI                    kacis   82.9  g 3.24  RMS  2.86  fren   49 kN.m
+  iskele freni yok + PCS 0.3 s   KALDI: RMS               kacis   98.4  g 2.78  RMS  9.45  fren  250 kN.m
+  agirlik -4000 kg               KALDI: RMS               kacis   85.1  g 2.91  RMS  4.43  fren   11 kN.m
+
+19 / 36 GECTI
+-> out/aagsim/faults.csv
