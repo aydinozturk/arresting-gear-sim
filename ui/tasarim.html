@@ -1,0 +1,1943 @@
+<title>Yakalama Sistemi Tasarım Tezgâhı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --surface-2:#e3e8ed; --line:#c6d0d9;
+  --fg:#162029; --fg-dim:#5c6b78; --fg-faint:#8696a3;
+  --accent:#b9770e; --accent-soft:#f3e2c3;
+  --twister:#0d7377; --motor:#6b46c1; --brake:#c0392b; --bus:#2563a8;
+  --port:#b9770e; --stbd:#2563a8;
+  --ok:#1f7a4d; --warn:#9a6508; --bad:#b03a2e;
+  --deck:#9aa7b1; --deck-mark:#e8edf1;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1217; --surface:#151d24; --surface-2:#1c262f; --line:#2b3741;
+  --fg:#e2e9ef; --fg-dim:#93a4b2; --fg-faint:#6b7d8b;
+  --accent:#e8a33c; --accent-soft:#3a2d16;
+  --twister:#3ec1c6; --motor:#a98ae8; --brake:#ef7b6c; --bus:#5e9fe0;
+  --port:#e8a33c; --stbd:#5e9fe0;
+  --ok:#4db87c; --warn:#dca63c; --bad:#e8705f;
+  --deck:#39454f; --deck-mark:#55646f;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);line-height:1.45;margin:0}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px;max-width:1400px;margin:0 auto}
+h1{font-size:1.45rem;font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-dim);margin:0 0 10px}
+h3{font-size:.78rem;font-weight:600;margin:0 0 6px;color:var(--fg-dim)}
+p{margin:0}
+a{color:var(--accent)}
+.sub{color:var(--fg-dim);font-size:.9rem;margin-top:6px;max-width:74ch}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.chip{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.04em;padding:4px 9px;border-radius:3px;border:1px solid var(--line);color:var(--fg-dim);background:var(--surface);white-space:nowrap;text-decoration:none}
+.chip.warnchip{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+a.chip:hover{border-color:var(--accent);color:var(--fg)}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.preset{font-family:var(--font-ui);font-size:.8rem;padding:6px 11px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;transition:border-color .12s,background .12s}
+.preset:hover{border-color:var(--accent)}
+.preset[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+aside .group{margin-bottom:16px}
+aside .group:last-child{margin-bottom:0}
+.ctl{margin-bottom:10px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.78rem;color:var(--fg-dim);margin-bottom:3px}
+.ctl .val{font-family:var(--font-mono);font-size:.78rem;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl .hint{font-size:.68rem;color:var(--fg-faint);margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{width:100%;font-family:var(--font-ui);font-size:.82rem;padding:5px 7px;border-radius:4px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg)}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+button.pb,label.pb{font-family:var(--font-ui);font-size:.8rem;padding:5px 12px;border-radius:4px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+button.pb:hover,label.pb:hover{border-color:var(--accent)}
+button.pb.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.pb:disabled{opacity:.5;cursor:default}
+@media (prefers-color-scheme:dark){.preset[aria-pressed="true"],button.pb.primary{color:#15202a}}
+main{display:flex;flex-direction:column;gap:18px;min-width:0}
+canvas{display:block;width:100%}
+.playbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#scrub{flex:1 1 180px;min-width:120px;accent-color:var(--accent)}
+.tele{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:1px;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tele div{background:var(--surface);padding:8px 10px;min-width:0;box-shadow:0 0 0 .5px var(--line)}
+.tele .k{font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-faint)}
+.tele .v{font-family:var(--font-mono);font-size:.95rem;font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verdict{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.vbadge{font-family:var(--font-mono);font-weight:600;font-size:1rem;letter-spacing:.06em;padding:7px 16px;border-radius:4px}
+.vbadge.pass{background:var(--ok);color:#fff}
+.vbadge.fail{background:var(--bad);color:#fff}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;flex:1 1 420px;min-width:0}
+.check{border-left:3px solid var(--line);padding-left:9px}
+.check.ok{border-left-color:var(--ok)}
+.check.no{border-left-color:var(--bad)}
+.check .cl{font-size:.7rem;color:var(--fg-dim)}
+.check .cv{font-family:var(--font-mono);font-size:.9rem;font-variant-numeric:tabular-nums}
+.check .cv .lim{color:var(--fg-faint);font-size:.78rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.72rem;color:var(--fg-dim);margin-top:7px}
+.legend i{display:inline-block;width:11px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.ebar{display:flex;height:22px;border-radius:4px;overflow:hidden;border:1px solid var(--line);margin-top:4px}
+.ebar span{display:block;font-family:var(--font-mono);font-size:.68rem;color:#fff;text-align:center;line-height:22px;white-space:nowrap;overflow:hidden}
+.note{font-size:.78rem;color:var(--fg-dim);margin-top:8px}
+.note b{color:var(--fg);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.78rem}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;color:var(--fg-dim);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase}
+td.n{font-family:var(--font-mono);text-align:right;font-variant-numeric:tabular-nums}
+td.okc{color:var(--ok);font-weight:600}
+td.noc{color:var(--bad);font-weight:600}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 12px}
+.tab{font-family:var(--font-ui);font-size:.82rem;padding:7px 12px;border:none;background:none;color:var(--fg-dim);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+.study-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.study-head .note{margin:0}
+.progress{font-family:var(--font-mono);font-size:.75rem;color:var(--fg-dim)}
+.heat{display:grid;gap:2px;font-family:var(--font-mono);font-size:.66rem}
+.heat .c{padding:5px 2px;text-align:center;border-radius:2px;color:#fff;cursor:pointer;min-width:0;overflow:hidden}
+.heat .c:hover{outline:2px solid var(--fg)}
+.heat .c.sel{outline:2px solid var(--accent);outline-offset:1px}
+.heat .h{color:var(--fg-faint);text-align:center;padding:4px 0}
+.heat .rh{color:var(--fg-faint);text-align:right;padding:5px 6px 5px 0;white-space:nowrap}
+.heat .c.pending{background:var(--surface-2)!important;color:var(--fg-faint)}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:.78rem;color:var(--fg-dim)}
+code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);padding:1px 4px;border-radius:3px}
+.err{color:var(--bad);font-size:.78rem;margin-top:6px}
+@media (max-width:900px){.layout{grid-template-columns:1fr} aside{position:static;max-height:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Yakalama Sistemi Tasarım Tezgâhı</h1>
+    <p class="sub">Kendi yakalama sisteminizi boyutlandırmak için: iki ayrı mil (iskele/sancak), su türbini plakası, motor, mekanik fren ve onu süren yedek kontrolcü (BSC), enkoderden hız ve kaçıklık kestirimi. Bir ayarı değiştirin, yakalama yeniden hesaplanır; aşağıda zarfı, arıza matrisini ve ardışık inişi tarayıcıda koşabilirsiniz.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+    <span class="chip warnchip">TÜM PARAMETRELER VARSAYIM</span>
+    <span class="chip" id="runtime">—</span>
+    <a class="chip" href="simulator.html">Gerçek zamanlı yazılım tezgâhı (v1) →</a>
+  </div>
+</header>
+
+<div class="presets" id="presets"></div>
+
+<div class="layout">
+  <aside class="panel" id="aside"></aside>
+
+  <main>
+    <section class="panel">
+      <h2>Güverte — yukarıdan görünüm</h2>
+      <canvas id="deck" height="290"></canvas>
+      <div class="playbar">
+        <button class="pb" id="play">▶ Oynat</button>
+        <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Zaman">
+        <button class="pb" id="spd" title="Oynatma hızı">0.25×</button>
+      </div>
+    </section>
+
+    <section class="tele" id="tele"></section>
+
+    <section class="panel">
+      <h2>İki mil — anlık tork dağılımı</h2>
+      <canvas id="shafts" height="150"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--twister)"></i>su türbini</span>
+        <span><i style="background:var(--motor)"></i>motor (sağa: frenleme / sola: motorlama, destek)</span>
+        <span><i style="background:var(--brake)"></i>mekanik fren</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Kabul ölçütleri</h2>
+      <div class="verdict">
+        <span class="vbadge" id="verdict">—</span>
+        <div class="checks" id="checks"></div>
+      </div>
+      <p class="note" id="estnote"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Olaylar</h2>
+      <canvas id="strip" height="118"></canvas>
+      <p class="note" id="evnote"></p>
+    </section>
+
+    <div class="charts">
+      <section class="panel">
+        <h2>Hız, referans ve kestirim</h2>
+        <canvas id="c_v" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>uçak hızı</span><span><i style="background:var(--fg-faint)"></i>referans</span><span><i style="background:var(--motor)"></i>enkoder kestirimi</span></div>
+      </section>
+      <section class="panel">
+        <h2>Kanca yükü ve halat gerilimleri</h2>
+        <canvas id="c_h" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--fg)"></i>kanca yükü</span><span><i style="background:var(--port)"></i>iskele halatı</span><span><i style="background:var(--stbd)"></i>sancak halatı</span><span><i style="background:var(--bad)"></i>limit</span></div>
+      </section>
+      <section class="panel">
+        <h2>İskele mili torku</h2>
+        <canvas id="c_tp" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--twister)"></i>türbin</span><span><i style="background:var(--motor)"></i>motor</span><span><i style="background:var(--brake)"></i>fren</span></div>
+      </section>
+      <section class="panel">
+        <h2>Sancak mili torku</h2>
+        <canvas id="c_ts" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--twister)"></i>türbin</span><span><i style="background:var(--motor)"></i>motor</span><span><i style="background:var(--brake)"></i>fren</span></div>
+      </section>
+      <section class="panel">
+        <h2>Yavaşlama</h2>
+        <canvas id="c_g" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>g</span><span><i style="background:var(--bad)"></i>limit</span></div>
+      </section>
+      <section class="panel">
+        <h2>DC bara gerilimi</h2>
+        <canvas id="c_b" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--bus)"></i>bara</span><span><i style="background:var(--warn)"></i>enerji boşaltma eşiği</span><span><i style="background:var(--bad)"></i>limit</span></div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="panel">
+        <h2>Enerji paylaşımı</h2>
+        <div class="ebar" id="ebar"></div>
+        <p class="note" id="enote"></p>
+        <h2 style="margin-top:16px">Çevrim süresi</h2>
+        <div class="ebar" id="cbar"></div>
+        <p class="note" id="cnote"></p>
+      </section>
+      <section class="panel">
+        <h2>Boyutlandırma — bu yakalamanın tepe değerleri</h2>
+        <table id="sizing"></table>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Tasarım çalışmaları</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="env" aria-selected="true">Zarf</button>
+        <button class="tab" role="tab" data-tab="flt" aria-selected="false">Arıza matrisi</button>
+        <button class="tab" role="tab" data-tab="rec" aria-selected="false">Ardışık iniş</button>
+      </div>
+      <div data-pane="env">
+        <div class="study-head">
+          <button class="pb primary" id="env_run">Zarfı hesapla</button>
+          <select id="env_metric" style="width:auto"><option value="runout">kaçış [m]</option><option value="peak_g">tepe g</option><option value="track_rms">RMS [m/s]</option><option value="peak_hook_load">kanca [kN]</option><option value="v0err">hız kestirim hatası</option></select>
+          <span class="progress" id="env_prog"></span>
+        </div>
+        <p class="note" style="margin:0 0 10px">Ağırlık × temas hızı, geçerli tasarım ve kaçıklıkla (160 yakalama). Yeşil geçti; turuncu yalnızca kalite ölçütlerinden (RMS, g, kanca, gerilim) kaldı; kırmızı kaçış limitini aştı ya da durmadı. Bir hücreye tıklayınca o yakalama yukarıda açılır.</p>
+        <div id="env_grid"></div>
+        <div id="env_sizing"></div>
+      </div>
+      <div data-pane="flt" hidden>
+        <div class="study-head">
+          <button class="pb primary" id="flt_run">Arıza matrisini koş</button>
+          <span class="progress" id="flt_prog"></span>
+        </div>
+        <p class="note" style="margin:0 0 10px">Geçerli uçak ve tasarım için dokuz arıza. Türbin arızası “tanınıyor” satırında kontrolcü arızayı 20 ms içinde öğreniyor ve kalan kapasiteyi tam biliyor; “tanınmaz” satırı bilmediği durum.</p>
+        <table id="flt_table"></table>
+      </div>
+      <div data-pane="rec" hidden>
+        <div class="study-head">
+          <button class="pb primary" id="rec_run">Ardışık inişi koş</button>
+          <label class="note" style="margin:0">uçak sayısı <select id="rec_n" style="width:auto"><option>14</option><option selected>28</option><option>40</option></select></label>
+          <label class="note" style="margin:0">aralık <select id="rec_int" style="width:auto"><option>35</option><option>40</option><option selected>45</option><option>60</option></select> s</label>
+          <span class="progress" id="rec_prog"></span>
+        </div>
+        <canvas id="rec_chart" height="210"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>çevrim süresi [s]</span><span><i style="background:var(--warn)"></i>çevrim eşiği</span><span><i style="background:var(--twister)"></i>su sıcaklığı [°C]</span><span><i style="background:var(--brake)"></i>sıcaklık sınırı</span></div>
+        <p class="note" id="rec_note"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  Model saf Python olarak <code>aagsim/</code> altında; bu sayfadaki motor onun satır satır JavaScript portu ve
+  <code>ui/verify_aagsim.mjs</code> ile 21 durumda Python çıktısına karşı sayı sayı doğrulanıyor (yayın akışı fark varsa durur).
+  Tasarım dosyası Python’la ortak: buradan indirdiğiniz JSON’u <code>python3 -m aagsim envelope --design dosya.json</code> ile koşabilirsiniz.
+  Parametreler <b>varsayımdır</b>; sonuçlar gerçek bir AAG’nin doğrulaması değil, göreli etkilerdir.
+  Modelin sınırları ve temel tasarımın sonuçları: <code>docs/tasarim-simulatoru.md</code>.
+</footer>
+</div>
+
+<script>
+const AAGSIM = (function(){
+// aagsim — iki milli tasarim simulatorunun JavaScript portu.
+// aagsim/params.py, plant.py, rt.py, control.py, sim.py, cycle.py ile ayni denklemler,
+// ayni sira. Tasarim nesnesi Python'daki params.to_dict() ciktisiyla AYNI yapida:
+// designs/*.json dosyalari burada dogrudan kullanilabilir.
+// Dogrulama: python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs
+
+const SIDES = ['port', 'stbd'];
+
+// ============================================================ parametreler
+function grid(f) {
+  const g = [];
+  for (let i = 0; i < 4; i++) { const r = []; for (let j = 0; j < 4; j++) r.push(f(i, j)); g.push(r); }
+  return g;
+}
+
+function defaultDesign() {
+  return {
+    ac: { mass: 22000.0, entry_speed: 65.0, offset: 0.0, thrust: 100.0e3, thrust_cut_time: -1.0,
+          idle_thrust: 10.0e3, roll_resist: 6.0e3 },
+    deck: { half_span: 15.0 },
+    cable: { k_cable: 8.0e5, c_cable: 2.0e4, k_shock: 6.0e5, c_shock_ref: 1.2e5, w_ref: 18000.0,
+             shock_exp: 1.0, shock_k_exp: 1.0, scheduling: 'scheduled' },
+    shaft: { radius: 0.55, inertia: 600.0, friction: 240.0 },
+    twister: { k_max: 23.6, plate_min: 0.25, plate_rate: 0.10, water_mass: 1500.0, cp: 4186.0,
+               t_ambient: 30.0, t_max: 90.0, k_temp_coeff: -0.002, cooling_tau: 600.0 },
+    motor: { kt: 60.0, r_ph: 0.008, l_ph: 0.8e-3, i_max: 3750.0, t_max: 220.0e3, ripple_amp: 0.0,
+             ripple_elec_mult: 2.0, pole_pairs: 4 },
+    brake: { t_max: 250.0e3, tau: 0.06, w_smooth: 0.5 },
+    pcs: { shared: true, v_nom: 6500.0, v_max: 7500.0, v_chop: 7000.0, r_chop: 0.05, c_bank: 1.5 },
+    sched: {
+      weight_edges: [14000.0, 18000.0, 22000.0],
+      speed_edges: [56.0, 64.0, 72.0],
+      runout_by_speed: [66.0, 82.0, 97.0, 101.0],
+      kp: grid((i, j) => 6.0e3 + 4.0e3 * i + 1.5e3 * j),
+      ki: grid((i, j) => 9.0e3 + 6.0e3 * i + 2.0e3 * j),
+      plate_by_weight: [0.40, 0.60, 1.0, 1.0],
+      assist_by_weight: [0.9, 0.7, 0.5, 0.0],
+    },
+    ctrl: {
+      base_dt: 2.0e-4, inner_mode: 'bandwidth', inner_bandwidth: 400.0, overrun_policy: 'skip',
+      estimator: 'encoder', encoder_counts: 0, x_engage: 6.0, x_ramp: 28.0, s_offset_snap: 1.5,
+      x_snap: 18.0, snap_window: 60, xdot_tau: 0.010, integ_clamp: 2.0, decel_cap: 1.3,
+      stretch_comp: true, dsdx_floor: 0.15, wdot_tau: 0.004, assist_until: 28.0, lateral: 'equal',
+      brake_routing: true, thrust_assumed: 100.0e3, fault_detect_delay: 0.020, twister_detect: true,
+      bsc_takeover_delay: 0.020, seed: 20261223,
+      tasks: {
+        supervisor: task('supervisor', 1.0 / 100.0, 120e-6, 20e-6),
+        trajectory: task('trajectory', 1.0 / 500.0, 80e-6, 15e-6),
+        aec: task('aec', 1.0 / 1000.0, 150e-6, 30e-6),
+        bsc: task('bsc', 1.0 / 1000.0, 100e-6, 20e-6),
+        inner: task('inner', 1.0 / 10000.0, 25e-6, 5e-6),
+      },
+      links: {
+        inverter: { name: 'inverter', latency: 0.0, jitter: 0.0, dropout: 0.0 },
+        brake: { name: 'brake', latency: 0.0, jitter: 0.0, dropout: 0.0 },
+      },
+    },
+    faults: { pcs_loss_time: -1.0, motor_fail_time: -1.0, motor_fail_side: 'port',
+              twister_fail_time: -1.0, twister_fail_side: 'port', twister_fail_frac: 0.05,
+              aec_fail_time: -1.0, brake_fail_side: '', weight_est_error: 0.0 },
+    limits: { peak_g: 4.5, peak_hook_load: 1.10e6, max_runout: 103.0, track_rms: 3.0,
+              v_bus_max: 7500.0, peak_tension: 1.0e6 },
+    cycle: { hook_release: 6.0, retract_speed: 6.0, retract_accel: 3.0, retract_tension: 5.0e3,
+             retract_plate: 0.25, ready_checks: 3.0, comm_fault_prob: 0.0, comm_retry: 8.0,
+             requirement: 35.0 },
+    t_max: 8.0,
+    twister_temp: -1.0,
+  };
+}
+
+function task(name, period, exec_mean, exec_jitter) {
+  return { name, period, exec_mean, exec_jitter, overrun_prob: 0.0, overrun_factor: 3.0 };
+}
+
+const clone = o => JSON.parse(JSON.stringify(o));
+
+// Kismi tasarim birlestirme (params.from_dict ile ayni kural): grup icinde alan alan,
+// diziler butun olarak degisir; ctrl.tasks / ctrl.links anahtar anahtar.
+// Bilinmeyen alanlar Python'daki gibi yok sayilir, ama `warnings` dizisine yazilir.
+function mergeDesign(base, patch, warnings) {
+  const d = clone(base);
+  for (const g in patch) {
+    if (!(g in d)) { if (warnings) warnings.push(g); continue; }
+    const v = patch[g];
+    if (v !== null && typeof v === 'object' && !Array.isArray(v) && typeof d[g] === 'object') {
+      for (const f in v) {
+        if (!(f in d[g])) { if (warnings) warnings.push(g + '.' + f); continue; }
+        if (g === 'ctrl' && (f === 'tasks' || f === 'links')) {
+          for (const k in v[f]) {
+            const dflt = f === 'tasks' ? task(k, 1e-3, 0, 0)
+                                       : { name: k, latency: 0, jitter: 0, dropout: 0 };
+            d[g][f][k] = Object.assign({}, d[g][f][k] || dflt, v[f][k]);
+          }
+        } else d[g][f] = clone(v[f]);
+      }
+    } else d[g] = v;
+  }
+  return d;
+}
+
+function validate(d) {
+  const f = d.faults, c = d.ctrl;
+  for (const n of ['motor_fail_side', 'twister_fail_side'])
+    if (!SIDES.includes(f[n])) throw new Error('faults.' + n + ' = ' + f[n] + '; gecerli: port, stbd');
+  if (!['', ...SIDES].includes(f.brake_fail_side))
+    throw new Error("faults.brake_fail_side = " + f.brake_fail_side + "; gecerli: '', port, stbd");
+  const ok = { inner_mode: ['bandwidth', 'detailed'], estimator: ['encoder', 'oracle'],
+               lateral: ['equal', 'null'], overrun_policy: ['skip', 'queue'] };
+  for (const n in ok) if (!ok[n].includes(c[n])) throw new Error('ctrl.' + n + ' = ' + c[n]);
+}
+
+const cShock = (cb, m) => cb.scheduling === 'fixed' ? cb.c_shock_ref : cb.c_shock_ref * Math.pow(m / cb.w_ref, cb.shock_exp);
+const kShockOf = (cb, m) => cb.scheduling === 'fixed' ? cb.k_shock : cb.k_shock * Math.pow(m / cb.w_ref, cb.shock_k_exp);
+function weightBin(s, m) { let n = 0; for (const e of s.weight_edges) if (m > e) n++; return n; }
+function speedBin(s, v) { let n = 0; for (const e of s.speed_edges) if (v > e) n++; return n; }
+
+// ============================================================ plant
+const IX = 0, IV = 1, IVB0 = 2, IVB1 = 3, IECH = 4, IETHR = 5, IEROLL = 6;
+const NCOMMON = 7;
+const SD = 0, W = 1, Z = 2, I = 3, TH = 4, TB = 5, EWT = 6, EMOT = 7, ERL = 8, EDMP = 9, EFR = 10, EBR = 11;
+const NSIDE = 12, NSTATE = NCOMMON + 2 * NSIDE;
+const base = k => NCOMMON + NSIDE * k;
+
+function sideGeometry(x, y0, b) {
+  const lp0 = b - y0, ls0 = b + y0;
+  return [Math.sqrt(x * x + lp0 * lp0), Math.sqrt(x * x + ls0 * ls0), lp0, ls0];
+}
+
+class Plant {
+  constructor(d) {
+    this.d = d;
+    const ac = d.ac, cb = d.cable;
+    this.b = d.deck.half_span;
+    this.m = ac.mass;
+    this.y0 = ac.offset;
+    if (Math.abs(this.y0) >= 0.9 * this.b) throw new Error('kaciklik makara mesafesine cok yakin');
+    const mEst = ac.mass + d.faults.weight_est_error;
+    this.c_shock = cShock(cb, mEst);
+    this.k_shock = kShockOf(cb, mEst);
+    const wb = weightBin(d.sched, mEst);
+    this.plate = [d.sched.plate_by_weight[wb], d.sched.plate_by_weight[wb]];
+    const temp = d.twister_temp < 0 ? d.twister.t_ambient : d.twister_temp;
+    this.k_temp = 1.0 + d.twister.k_temp_coeff * (temp - d.twister.t_ambient);
+    this.k_fault = [1.0, 1.0];
+    this.brake_ok = SIDES.map(s => s !== d.faults.brake_fail_side);
+    this.pcs_ok = true;
+    const sh = d.pcs.shared;
+    this.c_bus = sh ? [d.pcs.c_bank, d.pcs.c_bank] : [d.pcs.c_bank / 2, d.pcs.c_bank / 2];
+    this.r_chop = sh ? d.pcs.r_chop : 2.0 * d.pcs.r_chop;
+    const y = new Array(NSTATE).fill(0.0);
+    y[IV] = d.ac.entry_speed; y[IVB0] = d.pcs.v_nom; y[IVB1] = d.pcs.v_nom;
+    this.y = y;
+    this.rep = { tension: [0, 0], hook: 0, lateral: 0, t_wt: [0, 0], t_mot: [0, 0], t_brake: [0, 0],
+                 p_mot: [0, 0], p_chop: 0, thrust: d.ac.thrust };
+  }
+  kWt(k) { return this.d.twister.k_max * this.plate[k] * this.k_temp * this.k_fault[k]; }
+  thrust(t) {
+    const ac = this.d.ac;
+    return (ac.thrust_cut_time >= 0.0 && t >= ac.thrust_cut_time) ? ac.idle_thrust : ac.thrust;
+  }
+  tension(y, k, pay, paydot) {
+    const cb = this.d.cable, o = base(k);
+    const dd = pay - y[o + SD] - y[o + Z];
+    const rel = paydot - this.d.shaft.radius * y[o + W];
+    const cs = this.c_shock;
+    const num = cb.k_cable * dd + cb.c_cable * rel + (cb.c_cable * this.k_shock / cs) * y[o + Z];
+    let t = num / (1.0 + cb.c_cable / cs);
+    if (t < 0.0) t = 0.0;
+    const zdot = (t - this.k_shock * y[o + Z]) / cs;
+    return [t, zdot, rel];
+  }
+  deriv(y, u, tNow) {
+    const d = this.d, ac = d.ac, sh = d.shaft, mo = d.motor, br = d.brake, pc = d.pcs, cb = d.cable;
+    const dy = new Array(NSTATE).fill(0.0);
+    const x = y[IX], v = y[IV];
+    const [lp, ls, lp0, ls0] = sideGeometry(x, this.y0, this.b);
+    const ls_ = [lp, ls], l0_ = [lp0, ls0], latDir = [lp0, -ls0];
+    let fHook = 0.0, fLat = 0.0;
+    const pBus = [0.0, 0.0];
+    const r = this.rep;
+    for (let k = 0; k < 2; k++) {
+      const o = base(k);
+      const l = ls_[k];
+      const pay = l - l0_[k];
+      const cx = x / l;
+      const paydot = cx * v;
+      const [ten, zdot, rel] = this.tension(y, k, pay, paydot);
+      fHook += ten * cx;
+      fLat += ten * latDir[k] / l;
+      dy[o + Z] = zdot;
+
+      const w = y[o + W], i = y[o + I];
+      const vb = Math.max(50.0, (pc.shared || k === 0) ? y[IVB0] : y[IVB1]);
+      const emf = mo.kt * w;
+      const on = u.motor_on[k] && this.pcs_ok;
+      let vApp;
+      if (!on) {
+        dy[o + I] = -i / 2.0e-3;
+        vApp = 0.0;
+      } else if (d.ctrl.inner_mode === 'bandwidth') {
+        const wc = 2.0 * Math.PI * d.ctrl.inner_bandwidth;
+        const icmd = Math.max(-mo.i_max, Math.min(mo.i_max, u.i_cmd[k]));
+        dy[o + I] = wc * (icmd - i);
+        vApp = emf - (mo.l_ph * dy[o + I] + mo.r_ph * i);
+        vApp = Math.max(0.0, Math.min(vb, vApp));
+      } else {
+        vApp = Math.max(0.0, Math.min(vb, emf - u.u_volt[k]));
+        dy[o + I] = (emf - vApp - mo.r_ph * i) / mo.l_ph;
+      }
+      let ripple = 1.0;
+      if (mo.ripple_amp !== 0.0)
+        ripple = 1.0 + mo.ripple_amp * Math.sin(mo.ripple_elec_mult * mo.pole_pairs * y[o + TH]);
+      const tMot = mo.kt * i * ripple;
+      const tWt = this.kWt(k) * w * Math.abs(w);
+      const tFr = sh.friction * w;
+      const tb = y[o + TB];
+      const tBr = tb > 0.0 ? tb * Math.tanh(w / br.w_smooth) : 0.0;
+
+      dy[o + TH] = w;
+      dy[o + SD] = sh.radius * w;
+      dy[o + W] = (ten * sh.radius - tWt - tMot - tFr - tBr) / sh.inertia;
+      const bcmd = this.brake_ok[k] ? Math.max(0.0, Math.min(br.t_max, u.brake_cmd[k])) : 0.0;
+      dy[o + TB] = (bcmd - tb) / br.tau;
+
+      pBus[k] = on ? vApp * i : 0.0;
+      dy[o + EWT] = tWt * w;
+      dy[o + EMOT] = on ? emf * i * ripple : 0.0;
+      dy[o + ERL] = on ? mo.r_ph * i * i : 0.0;
+      const rz = rel - zdot;
+      dy[o + EDMP] = cb.c_cable * (rz * rz) + this.c_shock * zdot * zdot;
+      dy[o + EFR] = tFr * w;
+      dy[o + EBR] = tBr * w;
+
+      r.tension[k] = ten; r.t_wt[k] = tWt; r.t_mot[k] = tMot; r.t_brake[k] = tBr; r.p_mot[k] = emf * i;
+    }
+    const thr = this.thrust(tNow);
+    const fRoll = v > 0.0 ? ac.roll_resist : 0.0;
+    dy[IX] = v;
+    dy[IV] = (thr - fHook - fRoll) / this.m;
+
+    let pChopTot = 0.0;
+    const buses = pc.shared ? [0] : [0, 1];
+    for (const bi of buses) {
+      const idx = bi === 0 ? IVB0 : IVB1;
+      const vb = Math.max(50.0, y[idx]);
+      const pIn = pc.shared ? (pBus[0] + pBus[1]) : pBus[bi];
+      const pChop = vb > pc.v_chop ? (vb - pc.v_chop) * vb / this.r_chop : 0.0;
+      pChopTot += pChop;
+      dy[idx] = (pIn - pChop) / (this.c_bus[bi] * vb);
+    }
+    if (pc.shared) dy[IVB1] = dy[IVB0];
+    dy[IECH] = pChopTot;
+    dy[IETHR] = thr * v;
+    dy[IEROLL] = fRoll * v;
+    r.hook = fHook; r.lateral = fLat; r.p_chop = pChopTot; r.thrust = thr;
+    return dy;
+  }
+  step(dt, u, tNow) {
+    const y = this.y, n = NSTATE;
+    const k1 = this.deriv(y, u, tNow);
+    const y2 = new Array(n), y3 = new Array(n), y4 = new Array(n);
+    for (let j = 0; j < n; j++) y2[j] = y[j] + 0.5 * dt * k1[j];
+    const k2 = this.deriv(y2, u, tNow + 0.5 * dt);
+    for (let j = 0; j < n; j++) y3[j] = y[j] + 0.5 * dt * k2[j];
+    const k3 = this.deriv(y3, u, tNow + 0.5 * dt);
+    for (let j = 0; j < n; j++) y4[j] = y[j] + dt * k3[j];
+    const k4 = this.deriv(y4, u, tNow + dt);
+    const s6 = dt / 6.0;
+    for (let j = 0; j < n; j++) y[j] += s6 * (k1[j] + 2.0 * k2[j] + 2.0 * k3[j] + k4[j]);
+    const im = this.d.motor.i_max;
+    for (let k = 0; k < 2; k++) { const o = base(k); y[o + I] = Math.max(-im, Math.min(im, y[o + I])); }
+    y[IVB0] = Math.max(50.0, y[IVB0]);
+    y[IVB1] = Math.max(50.0, y[IVB1]);
+    this.deriv(y, u, tNow + dt);
+  }
+  energy() {
+    const d = this.d, y = this.y;
+    const ke0 = 0.5 * this.m * d.ac.entry_speed * d.ac.entry_speed;
+    const ke = 0.5 * this.m * y[IV] * y[IV];
+    const [lp, ls, lp0, ls0] = sideGeometry(y[IX], this.y0, this.b);
+    const pays = [lp - lp0, ls - ls0];
+    let rot = 0.0, spring = 0.0, mag = 0.0;
+    const keys = ['E_wt', 'E_mot', 'E_rloss', 'E_damp', 'E_fric', 'E_brake'];
+    const e = {}; for (const k of keys) e[k] = 0.0;
+    const side = [];
+    for (let k = 0; k < 2; k++) {
+      const o = base(k);
+      rot += 0.5 * d.shaft.inertia * y[o + W] * y[o + W];
+      const dd = pays[k] - y[o + SD] - y[o + Z];
+      const ddp = Math.max(0.0, dd);
+      spring += 0.5 * d.cable.k_cable * ddp * ddp + 0.5 * this.k_shock * y[o + Z] * y[o + Z];
+      mag += 0.5 * d.motor.l_ph * y[o + I] * y[o + I];
+      const s = { E_wt: y[o + EWT], E_mot: y[o + EMOT], E_rloss: y[o + ERL], E_damp: y[o + EDMP],
+                  E_fric: y[o + EFR], E_brake: y[o + EBR] };
+      side.push(s);
+      for (const kk of keys) e[kk] += s[kk];
+    }
+    const vn = d.pcs.v_nom;
+    let cap0 = 0.0;
+    for (const c of (d.pcs.shared ? this.c_bus.slice(0, 1) : this.c_bus)) cap0 += 0.5 * c * vn * vn;
+    const cap = d.pcs.shared ? 0.5 * this.c_bus[0] * y[IVB0] * y[IVB0]
+      : 0.5 * this.c_bus[0] * y[IVB0] * y[IVB0] + 0.5 * this.c_bus[1] * y[IVB1] * y[IVB1];
+    return Object.assign({ ke0, ke, rot, spring, E_thrust: y[IETHR], E_roll: y[IEROLL], E_chop: y[IECH],
+                           cap_delta: cap - cap0, magnetic: mag, side }, e);
+  }
+}
+
+// ============================================================ rt
+// Tohumlu uretec: Python'daki Mersenne Twister'dan FARKLI. Yalnizca yurutme
+// jitter'i ve baglanti kaybinda kullanilir; varsayilan ayarlarda (yurutme sureleri
+// taban adimdan kisa, baglantilar gecikmesiz) sonucu etkilemez.
+function rngFor(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  let a = h || 1;
+  const random = () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return { random, uniform: (lo, hi) => lo + (hi - lo) * random() };
+}
+
+class DelayLink {
+  constructor(spec, rng) { this.spec = spec; this.rng = rng; this.q = []; this.last = null; this.drops = 0; this.sent = 0; }
+  send(t, value) {
+    const s = this.spec;
+    this.sent++;
+    if (s.dropout > 0.0 && this.rng.random() < s.dropout) { this.drops++; return; }
+    let lat = s.latency;
+    if (s.jitter > 0.0) lat += this.rng.uniform(-s.jitter, s.jitter);
+    if (s.latency <= 0.0 && s.jitter <= 0.0) { this.last = [t, value]; return; }
+    this.q.push([t + Math.max(0.0, lat), t, value]);
+  }
+  recv(t, dflt) {
+    if (this.q.length) {
+      const keep = [];
+      for (const [a, st, v] of this.q) {
+        if (a <= t + 1e-12) { if (this.last === null || st >= this.last[0]) this.last = [st, v]; }
+        else keep.push([a, st, v]);
+      }
+      this.q = keep;
+    }
+    return this.last === null ? dflt : this.last[1];
+  }
+}
+
+class Sensors {
+  constructor(plant, d) {
+    this.plant = plant; this.d = d;
+    const n = d.ctrl.encoder_counts;
+    this.qa = n > 0 ? 2.0 * Math.PI / n : 0.0;
+  }
+  q(a) { return this.qa <= 0.0 ? a : this.qa * Math.floor(a / this.qa); }
+  drumPayout(k) { return this.d.shaft.radius * this.q(this.plant.y[base(k) + TH]); }
+  omega(k) { return this.plant.y[base(k) + W]; }
+  current(k) { return this.plant.y[base(k) + I]; }
+  brakeTorque(k) {
+    const tb = this.plant.y[base(k) + TB];
+    return tb > 0 ? tb * Math.tanh(this.plant.y[base(k) + W] / this.d.brake.w_smooth) : 0.0;
+  }
+  vbus(k) { return this.plant.y[(this.d.pcs.shared || k === 0) ? IVB0 : IVB1]; }
+  truth() { const y = this.plant.y; return [y[IX], y[IV], this.plant.y0]; }
+}
+
+class Task {
+  constructor(spec, fn, rng) {
+    this.spec = spec; this.fn = fn; this.rng = rng;
+    this.next_release = 0.0; this.pending = []; this.prev_finish = 0.0;
+    this.misses = 0; this.releases = 0; this.max_latency = 0.0; this.sum_latency = 0.0;
+    this.skipped = 0; this.alive = true;
+  }
+  execTime() {
+    const s = this.spec;
+    let e = s.exec_mean;
+    if (s.exec_jitter > 0.0) e += this.rng.uniform(-s.exec_jitter, s.exec_jitter);
+    if (s.overrun_prob > 0.0 && this.rng.random() < s.overrun_prob) e *= s.overrun_factor;
+    return Math.max(0.0, e);
+  }
+}
+
+class Scheduler {
+  constructor(d, tasks, applyState, applyOutput) {
+    this.skip = d.ctrl.overrun_policy === 'skip';
+    this.tasks = tasks; this.applyState = applyState; this.applyOutput = applyOutput;
+  }
+  task(name) { return this.tasks.find(tk => tk.spec.name === name) || null; }
+  step(t) {
+    for (const tk of this.tasks) {
+      if (tk.pending.length) {
+        const still = [];
+        for (const [at, out] of tk.pending) {
+          if (at <= t + 1e-12) this.applyOutput(out, at); else still.push([at, out]);
+        }
+        tk.pending = still;
+      }
+    }
+    for (const tk of this.tasks) {
+      while (t + 1e-12 >= tk.next_release) {
+        const rel = tk.next_release;
+        tk.next_release += tk.spec.period;
+        if (!tk.alive) continue;
+        if (this.skip && tk.prev_finish > rel + 1e-12) { tk.skipped++; tk.misses++; continue; }
+        const [state, out] = tk.fn(rel);
+        if (state) this.applyState(state);
+        const dur = tk.execTime();
+        const start = rel > tk.prev_finish ? rel : tk.prev_finish;
+        const finish = start + dur;
+        tk.prev_finish = finish;
+        const lat = finish - rel;
+        if (lat > tk.spec.period) tk.misses++;
+        tk.releases++;
+        tk.sum_latency += lat;
+        tk.max_latency = Math.max(tk.max_latency, lat);
+        if (out && Object.keys(out).length) tk.pending.push([finish, out]);
+      }
+    }
+  }
+  report() {
+    const r = {};
+    for (const tk of this.tasks) r[tk.spec.name] = {
+      releases: tk.releases, deadline_misses: tk.misses, skipped: tk.skipped,
+      max_latency_us: tk.max_latency * 1e6,
+      mean_latency_us: tk.releases ? tk.sum_latency / tk.releases * 1e6 : 0.0,
+    };
+    return r;
+  }
+}
+
+// ============================================================ kontrol
+function refProfile(x, v0, xf, xEng, xRamp) {
+  const aNom = v0 * v0 / (2.0 * Math.max(1.0, xf - 0.5 * (xEng + xRamp)));
+  if (x < xEng) return [v0, 0.0];
+  if (x < xRamp) {
+    const f = (x - xEng) / (xRamp - xEng);
+    const v2 = v0 * v0 - aNom * (x - xEng) * (x - xEng) / (xRamp - xEng);
+    return [Math.sqrt(Math.max(0.0, v2)), aNom * f];
+  }
+  const v2 = v0 * v0 - aNom * (xRamp - xEng) - 2.0 * aNom * (x - xRamp);
+  return [Math.sqrt(Math.max(0.0, v2)), aNom];
+}
+
+function offsetFromPayouts(sp, ss, b) {
+  const s = sp + ss;
+  if (s <= 1e-6) return 0.0;
+  return ((sp + b) * (sp + b) - (ss + b) * (ss + b)) / (2.0 * s);
+}
+
+class Controller {
+  constructor(d, sensors) {
+    this.d = d; this.sn = sensors;
+    const c = d.ctrl, mo = d.motor;
+    const wc = 2.0 * Math.PI * c.inner_bandwidth;
+    this.kp_i = mo.l_ph * wc;
+    this.ki_i = mo.r_ph * wc;
+    this.m_est = d.ac.mass + d.faults.weight_est_error;
+    this.wbin = weightBin(d.sched, this.m_est);
+    this.plate = d.sched.plate_by_weight[this.wbin];
+    this.alpha = d.sched.assist_by_weight[this.wbin];
+    this.b = d.deck.half_span;
+    this.integ = 0.0;
+    this.prev_w = [0.0, 0.0];
+    this.wdot_f = [0.0, 0.0];
+    this.delta = [0.0, 0.0];
+    this.prev_delta = [0.0, 0.0];
+    this.ddelta_f = [0.0, 0.0];
+    const cb = d.cable;
+    this.k_c = cb.k_cable;
+    this.k_sh = kShockOf(cb, this.m_est);
+    this.c_sh = cShock(cb, this.m_est);
+    this.z_hat = [0.0, 0.0];
+    this.snap = false;
+    this.final = false;
+    this.prev_x = 0.0;
+    this.xdot_f = 0.0;
+    this.work = 0.0;
+    this.buf = [];
+    this.v0_est = 0.0;
+    this.y0_est = 0.0;
+    this.y0_latched = false;
+    this.runout_target = d.sched.runout_by_speed[d.sched.runout_by_speed.length - 1];
+    this.kp = 0.0; this.ki = 0.0;
+    this.sbin = -1;
+    this.integ_i = [0.0, 0.0];
+    this.pcs_down = false;
+    this.motor_down = [false, false];
+    this.twister_down = [false, false];
+    this.bsc_active = false;
+    this.bsc_t0 = -1.0;
+    this.mode = 'READY';
+    this.v_ref = d.ac.entry_speed;
+    this.i_cmd = [0.0, 0.0];
+    this.brake_cmd = [0.0, 0.0];
+    this.t_cmd = [0.0, 0.0];
+    this.u_volt = [0.0, 0.0];
+    this.aec_last_out = 0.0;
+    this.links = null;
+    this._ten_est = [0.0, 0.0];
+  }
+
+  estimate() {
+    if (this.d.ctrl.estimator === 'oracle') return this.sn.truth();
+    const b = this.b;
+    const sp = this.sn.drumPayout(0) + this.delta[0];
+    const ss = this.sn.drumPayout(1) + this.delta[1];
+    const y0 = this.y0_latched ? this.y0_est : 0.0;
+    const l0 = [b - y0, b + y0];
+    const xs = [], ls = [];
+    const s2 = [sp, ss];
+    for (let k = 0; k < 2; k++) {
+      const l = Math.max(l0[k], s2[k] + l0[k]);
+      ls.push(l);
+      xs.push(Math.sqrt(Math.max(0.0, l * l - l0[k] * l0[k])));
+    }
+    const x = 0.5 * (xs[0] + xs[1]);
+    const r = this.d.shaft.radius;
+    const xx = Math.max(x, 0.5);
+    let sum = 0;
+    for (let k = 0; k < 2; k++) sum += r * this.sn.omega(k) * ls[k] / xx;
+    return [x, 0.5 * sum, y0];
+  }
+
+  offsetSnapshot(st) {
+    if (this.y0_latched || this.d.ctrl.estimator === 'oracle') return;
+    const sp = this.sn.drumPayout(0) + this.delta[0];
+    const ss = this.sn.drumPayout(1) + this.delta[1];
+    if (sp + ss >= this.d.ctrl.s_offset_snap) {
+      let y0 = offsetFromPayouts(sp, ss, this.b);
+      y0 = Math.max(-0.8 * this.b, Math.min(0.8 * this.b, y0));
+      st.y0_est = y0; st.y0_latched = true;
+      this.y0_est = y0; this.y0_latched = true;
+    }
+  }
+
+  v0FromWindow() {
+    const buf = this.buf, n = buf.length;
+    let tm = 0, xm = 0;
+    for (const p of buf) tm += p[0]; tm /= n;
+    for (const p of buf) xm += p[1]; xm /= n;
+    let sxx = 0, sxy = 0;
+    for (const p of buf) sxx += (p[0] - tm) * (p[0] - tm);
+    for (const p of buf) sxy += (p[0] - tm) * (p[1] - xm);
+    const slope = sxy / Math.max(sxx, 1e-12);
+    const wMid = buf[Math.floor(n / 2)][2];
+    return Math.sqrt(Math.max(0.0, slope * slope + 2.0 * wMid / this.m_est));
+  }
+
+  kEst(k) {
+    const kk = this.d.twister.k_max * this.plate;
+    return this.twister_down[k] ? kk * this.d.faults.twister_fail_frac : kk;
+  }
+
+  taskSupervisor(t) {
+    const d = this.d, f = d.faults, dl = d.ctrl.fault_detect_delay;
+    const st = {};
+    st.pcs_down = 0.0 <= f.pcs_loss_time && t >= f.pcs_loss_time + dl;
+    const md = [false, false];
+    if (f.motor_fail_time >= 0.0 && t >= f.motor_fail_time + dl) md[f.motor_fail_side === 'port' ? 0 : 1] = true;
+    st.motor_down = md;
+    const td = [false, false];
+    if (d.ctrl.twister_detect && f.twister_fail_time >= 0.0 && t >= f.twister_fail_time + dl)
+      td[f.twister_fail_side === 'port' ? 0 : 1] = true;
+    st.twister_down = td;
+    if (!this.bsc_active && t - this.aec_last_out > d.ctrl.bsc_takeover_delay && t > 0.05) {
+      st.bsc_active = true; st.bsc_t0 = t;
+    }
+    return [st, {}];
+  }
+
+  taskTrajectory(t) {
+    const c = this.d.ctrl;
+    const [x, v] = this.estimate();
+    if (!this.snap) return [{}, { v_ref: v }];
+    const [vr] = refProfile(x, this.v0_est, this.runout_target, c.x_engage, c.x_ramp);
+    return [{}, { v_ref: vr }];
+  }
+
+  law(t) {
+    const d = this.d, c = d.ctrl, sh = d.shaft, mo = d.motor;
+    const st = {};
+    const dt = c.tasks.aec.period;
+    const w = [this.sn.omega(0), this.sn.omega(1)];
+    const a = dt / (c.wdot_tau + dt);
+    const wdot_f = [0, 1].map(k => this.wdot_f[k] + a * ((w[k] - this.prev_w[k]) / dt - this.wdot_f[k]));
+    st.prev_w = w;
+    st.wdot_f = wdot_f;
+    if (c.stretch_comp && c.estimator === 'encoder') {
+      const dl = [], tenEst = [], zh = [];
+      for (let k = 0; k < 2; k++) {
+        const tMot = mo.kt * this.sn.current(k);
+        const tq = (sh.inertia * wdot_f[k] + this.kEst(k) * w[k] * Math.abs(w[k]) + tMot
+                    + sh.friction * w[k] + this.sn.brakeTorque(k));
+        const tk = Math.max(0.0, tq / sh.radius);
+        tenEst.push(tk);
+        const z = this.z_hat[k] + dt * (tk - this.k_sh * this.z_hat[k]) / this.c_sh;
+        zh.push(z);
+        dl.push(tk / this.k_c + z);
+      }
+      this._ten_est = tenEst;
+      st.z_hat = zh; this.z_hat = zh;
+      const dd = [0, 1].map(k => this.ddelta_f[k] + a * ((dl[k] - this.prev_delta[k]) / dt - this.ddelta_f[k]));
+      st.delta = dl; st.prev_delta = dl.slice(); st.ddelta_f = dd;
+      this.delta = dl; this.ddelta_f = dd;
+    }
+    this.offsetSnapshot(st);
+    const [x, v, y0] = this.estimate();
+    const ax = dt / (c.xdot_tau + dt);
+    const xdot_f = this.xdot_f + ax * ((x - this.prev_x) / dt - this.xdot_f);
+    st.prev_x = x; st.xdot_f = xdot_f;
+    if (!this.final && c.estimator === 'encoder' && c.stretch_comp) {
+      const b = this.b;
+      let fHook = 0.0;
+      const l0s = [b - y0, b + y0];
+      for (let k = 0; k < 2; k++) {
+        const l = Math.sqrt(x * x + l0s[k] * l0s[k]);
+        fHook += this._ten_est[k] * x / Math.max(l, 1e-6);
+      }
+      st.work = this.work + (fHook - c.thrust_assumed) * Math.max(0.0, x - this.prev_x);
+      this.work = st.work;
+      this.buf.push([t, x, this.work]);
+      if (this.buf.length > c.snap_window) this.buf.shift();
+    }
+
+    let v0New = null;
+    const twoStage = c.estimator === 'encoder' && c.stretch_comp;
+    if (!twoStage && !this.snap && x >= c.x_engage) {
+      v0New = v;
+      st.snap = true; st.final = true; st.mode = 'ARREST';
+      this.snap = true; this.final = true;
+    } else if (twoStage && !this.snap && x >= c.x_engage && this.buf.length >= 10) {
+      v0New = this.v0FromWindow();
+      st.snap = true; st.mode = 'ARREST';
+      this.snap = true;
+    } else if (twoStage && this.snap && !this.final && x >= c.x_snap) {
+      v0New = this.v0FromWindow();
+      st.final = true;
+      this.final = true;
+    }
+    if (v0New !== null) {
+      const sb = speedBin(d.sched, v0New);
+      st.v0_est = v0New; st.sbin = sb; st.runout_target = d.sched.runout_by_speed[sb];
+      st.kp = d.sched.kp[this.wbin][sb]; st.ki = d.sched.ki[this.wbin][sb];
+      this.v0_est = v0New; this.sbin = sb;
+      this.runout_target = st.runout_target;
+      this.kp = st.kp; this.ki = st.ki;
+    }
+
+    const tq = [0.0, 0.0];
+    if (this.snap) {
+      const aRef = refProfile(x, this.v0_est, this.runout_target, c.x_engage, c.x_ramp)[1];
+      const fReq = this.m_est * aRef + c.thrust_assumed;
+      const b = this.b;
+      const l0 = [b - y0, b + y0];
+      const l = [0, 1].map(k => Math.sqrt(x * x + l0[k] * l0[k]));
+      const cx = [0, 1].map(k => x / l[k]);
+      const cy = [0, 1].map(k => l0[k] / l[k]);
+      let ten;
+      if (c.lateral === 'null') {
+        const den = Math.max(c.dsdx_floor * 0.5, cx[0] * cy[1] + cx[1] * cy[0]);
+        ten = [fReq * cy[1] / den, fReq * cy[0] / den];
+      } else {
+        const tt = fReq / Math.max(c.dsdx_floor, cx[0] + cx[1]);
+        ten = [tt, tt];
+      }
+      const e = v - this.v_ref;
+      const fb = this.kp * e + this.ki * this.integ;
+      const aNom = this.v0_est * this.v0_est / (2.0 * Math.max(1.0, this.runout_target - 0.5 * (c.x_engage + c.x_ramp)));
+      const fCap = this.m_est * c.decel_cap * aNom + c.thrust_assumed;
+      for (let k = 0; k < 2; k++) {
+        const tWt = this.kEst(k) * w[k] * Math.abs(w[k]);
+        tq[k] = ten[k] * sh.radius - tWt + fb;
+        const capK = ten[k] * (fCap / Math.max(fReq, 1.0)) * sh.radius - tWt;
+        tq[k] = Math.min(tq[k], capK);
+      }
+      const capHi = mo.t_max + (c.brake_routing ? d.brake.t_max : 0.0);
+      const sat = [0, 1].some(k => tq[k] > capHi || tq[k] < -mo.t_max);
+      let integ = this.integ;
+      if (x >= c.x_ramp && (!sat || (e < 0.0 && tq[0] > 0) || (e > 0.0 && tq[0] < 0)))
+        integ = Math.max(-c.integ_clamp, Math.min(c.integ_clamp, this.integ + e * dt));
+      st.integ = integ;
+    }
+    if (this.alpha > 0.0 && x < c.assist_until)
+      for (let k = 0; k < 2; k++) if (wdot_f[k] > 0.0) tq[k] -= this.alpha * sh.inertia * wdot_f[k];
+
+    const iCmd = [0.0, 0.0], brk = [0.0, 0.0];
+    for (let k = 0; k < 2; k++) {
+      const avail = !(this.pcs_down || this.motor_down[k]);
+      let tm;
+      if (avail) {
+        tm = Math.max(-mo.t_max, Math.min(mo.t_max, tq[k]));
+        const rest = tq[k] - tm;
+        if (c.brake_routing) brk[k] = Math.max(0.0, rest);
+      } else {
+        tm = 0.0;
+        brk[k] = Math.max(0.0, tq[k]);
+      }
+      iCmd[k] = tm / mo.kt;
+    }
+    return [st, { i_cmd: iCmd, brake_cmd: brk, t_cmd: tq }];
+  }
+
+  taskAec(t) { const [st, out] = this.law(t); out._aec = true; return [st, out]; }
+  taskBsc(t) { if (!this.bsc_active) return [{}, {}]; return this.law(t); }
+
+  taskInner(t) {
+    const mo = this.d.motor, dt = this.d.ctrl.tasks.inner.period;
+    const icmd = this.links.inverter.recv(t, [0.0, 0.0]);
+    const us = [], ints = [];
+    for (let k = 0; k < 2; k++) {
+      const i = this.sn.current(k);
+      const emf = mo.kt * this.sn.omega(k);
+      const ic = Math.max(-mo.i_max, Math.min(mo.i_max, icmd[k]));
+      const e = ic - i;
+      const raw = this.kp_i * e + this.ki_i * this.integ_i[k];
+      const vb = this.sn.vbus(k);
+      const u = Math.max(emf - vb, Math.min(emf, raw));
+      let integ = this.integ_i[k];
+      if (Math.abs(raw - u) < 1e-9 || (raw - u) * e < 0.0) integ += e * dt;
+      us.push(u); ints.push(integ);
+    }
+    return [{ integ_i: ints }, { u_volt: us }];
+  }
+
+  applyState(st) { for (const k in st) this[k] = st[k]; }
+  applyOutput(out, t) {
+    if (out._aec) { this.aec_last_out = t; }
+    for (const k in out) {
+      if (k === '_aec') continue;
+      this[k] = out[k];
+      if (k === 'i_cmd') this.links.inverter.send(t, out[k]);
+      else if (k === 'brake_cmd') this.links.brake.send(t, out[k]);
+    }
+  }
+}
+
+// ============================================================ simulasyon
+function checkLimits(m, lim) {
+  const r = [];
+  if (!m.stopped) r.push('durmadi');
+  if (m.runout > lim.max_runout) r.push('runout');
+  if (m.peak_g > lim.peak_g) r.push('g');
+  if (m.peak_hook_load > lim.peak_hook_load) r.push('kanca');
+  if (m.peak_tension > lim.peak_tension) r.push('gerilim');
+  if (m.track_rms > lim.track_rms) r.push('RMS');
+  if (m.vbus_max > lim.v_bus_max) r.push('bara');
+  return r;
+}
+
+const TRACE_KEYS = ['t', 'x', 'v', 'v_ref', 'v_est', 'g', 'hook', 'ten_p', 'ten_s', 'w_p', 'w_s',
+  'tmot_p', 'tmot_s', 'tbr_p', 'tbr_s', 'twt_p', 'twt_s', 'vbus', 'lateral', 'bsc', 'snap'];
+
+function simulate(d, traceEvery = 0) {
+  validate(d);
+  const c = d.ctrl;
+  const rngf = name => rngFor(c.seed + ':' + name);
+  const plant = new Plant(d);
+  const sn = new Sensors(plant, d);
+  const ctrl = new Controller(d, sn);
+  const links = { inverter: new DelayLink(c.links.inverter, rngf('link_inverter')),
+                  brake: new DelayLink(c.links.brake, rngf('link_brake')) };
+  ctrl.links = links;
+  const ts = c.tasks;
+  const tasks = [
+    new Task(ts.supervisor, t => ctrl.taskSupervisor(t), rngf('supervisor')),
+    new Task(ts.trajectory, t => ctrl.taskTrajectory(t), rngf('trajectory')),
+    new Task(ts.aec, t => ctrl.taskAec(t), rngf('aec')),
+    new Task(ts.bsc, t => ctrl.taskBsc(t), rngf('bsc')),
+  ];
+  if (c.inner_mode !== 'bandwidth') tasks.push(new Task(ts.inner, t => ctrl.taskInner(t), rngf('inner')));
+  const sched = new Scheduler(d, tasks, st => ctrl.applyState(st), (o, t) => ctrl.applyOutput(o, t));
+  const u = { i_cmd: [0.0, 0.0], u_volt: [0.0, 0.0], motor_on: [true, true], brake_cmd: [0.0, 0.0] };
+  const f = d.faults;
+  const events = [];
+  const marks = [];          // yalnizca tezgah icin: kestirim anlari (Python'da yok)
+  const trace = {}; for (const k of TRACE_KEYS) trace[k] = [];
+
+  const dt = c.base_dt;
+  let t = 0.0, n = 0;
+  const pk = { hook: 0.0, a: 0.0, ten: [0, 0], lat: 0.0, tmot: [0, 0], tmot_neg: [0, 0], pmot: [0, 0],
+               pmot_neg: [0, 0], tbr: [0, 0], twt: [0, 0], w: [0, 0], pchop: 0.0, imax: [0, 0] };
+  let sq = 0, nsq = 0;
+  let vbusMax = d.pcs.v_nom, vbusMin = d.pcs.v_nom;
+  const flags = { pcs: false, motor: false, twister: false, aec: false };
+  let snapSeen = false, finalSeen = false;
+
+  while (t < d.t_max) {
+    let y = plant.y;
+    if (y[IV] <= 0.0) break;
+    if (!flags.pcs && 0.0 <= f.pcs_loss_time && f.pcs_loss_time <= t) {
+      plant.pcs_ok = false; flags.pcs = true; events.push([t, 'PCS_KAYBI']);
+    }
+    if (!flags.motor && 0.0 <= f.motor_fail_time && f.motor_fail_time <= t) {
+      u.motor_on[SIDES.indexOf(f.motor_fail_side)] = false; flags.motor = true;
+      events.push([t, 'MOTOR_ARIZASI_' + f.motor_fail_side]);
+    }
+    if (!flags.twister && 0.0 <= f.twister_fail_time && f.twister_fail_time <= t) {
+      plant.k_fault[SIDES.indexOf(f.twister_fail_side)] = f.twister_fail_frac; flags.twister = true;
+      events.push([t, 'TURBIN_ARIZASI_' + f.twister_fail_side]);
+    }
+    if (!flags.aec && 0.0 <= f.aec_fail_time && f.aec_fail_time <= t) {
+      sched.task('aec').alive = false; flags.aec = true; events.push([t, 'AEC_COKTU']);
+    }
+    const wasBsc = ctrl.bsc_active;
+    sched.step(t);
+    if (ctrl.bsc_active && !wasBsc) events.push([t, 'BSC_DEVRALDI']);
+    if (ctrl.snap && !snapSeen) { snapSeen = true; marks.push([t, 'snap', plant.y[IX], ctrl.v0_est]); }
+    if (ctrl.final && !finalSeen) { finalSeen = true; marks.push([t, 'final', plant.y[IX], ctrl.v0_est]); }
+
+    const icmd = links.inverter.recv(t, [0.0, 0.0]);
+    const bcmd = links.brake.recv(t, [0.0, 0.0]);
+    u.i_cmd[0] = icmd[0]; u.i_cmd[1] = icmd[1];
+    u.brake_cmd[0] = bcmd[0]; u.brake_cmd[1] = bcmd[1];
+    u.u_volt[0] = ctrl.u_volt[0]; u.u_volt[1] = ctrl.u_volt[1];
+
+    plant.step(dt, u, t);
+    t += dt;
+    n++;
+
+    y = plant.y;
+    const r = plant.rep;
+    pk.hook = Math.max(pk.hook, r.hook);
+    const a = (r.hook + (y[IV] > 0 ? d.ac.roll_resist : 0.0) - r.thrust) / plant.m;
+    pk.a = Math.max(pk.a, a);
+    pk.lat = Math.max(pk.lat, Math.abs(r.lateral));
+    pk.pchop = Math.max(pk.pchop, r.p_chop);
+    for (let k = 0; k < 2; k++) {
+      pk.ten[k] = Math.max(pk.ten[k], r.tension[k]);
+      pk.tmot[k] = Math.max(pk.tmot[k], r.t_mot[k]);
+      pk.tmot_neg[k] = Math.min(pk.tmot_neg[k], r.t_mot[k]);
+      pk.pmot[k] = Math.max(pk.pmot[k], r.p_mot[k]);
+      pk.pmot_neg[k] = Math.min(pk.pmot_neg[k], r.p_mot[k]);
+      pk.tbr[k] = Math.max(pk.tbr[k], r.t_brake[k]);
+      pk.twt[k] = Math.max(pk.twt[k], r.t_wt[k]);
+      pk.w[k] = Math.max(pk.w[k], y[base(k) + W]);
+      pk.imax[k] = Math.max(pk.imax[k], Math.abs(y[base(k) + I]));
+    }
+    if (y[IX] > c.x_engage) { const e = y[IV] - ctrl.v_ref; sq += e * e; nsq++; }
+    const vb = Math.max(y[IVB0], y[IVB1]);
+    vbusMax = Math.max(vbusMax, vb);
+    vbusMin = Math.min(vbusMin, Math.min(y[IVB0], y[IVB1]));
+    if (traceEvery && n % traceEvery === 0) {
+      const T = trace;
+      T.t.push(t); T.x.push(y[IX]); T.v.push(y[IV]); T.v_ref.push(ctrl.v_ref);
+      T.v_est.push(ctrl.estimate()[1]); T.g.push(a / 9.81);
+      T.hook.push(r.hook); T.ten_p.push(r.tension[0]); T.ten_s.push(r.tension[1]);
+      T.w_p.push(y[base(0) + W]); T.w_s.push(y[base(1) + W]);
+      T.tmot_p.push(r.t_mot[0]); T.tmot_s.push(r.t_mot[1]);
+      T.tbr_p.push(r.t_brake[0]); T.tbr_s.push(r.t_brake[1]);
+      T.twt_p.push(r.t_wt[0]); T.twt_s.push(r.t_wt[1]);
+      T.vbus.push(vb); T.lateral.push(r.lateral);
+      T.bsc.push(ctrl.bsc_active ? 1 : 0); T.snap.push(ctrl.final ? 2 : (ctrl.snap ? 1 : 0));
+    }
+  }
+
+  const y = plant.y;
+  const en = plant.energy();
+  const diss = en.E_wt + en.E_mot + en.E_damp + en.E_roll + en.E_fric + en.E_brake;
+  en.balance_err = ((en.ke0 + en.E_thrust) - (en.ke + en.rot + en.spring + diss)) / Math.max(1.0, en.ke0);
+  en.elec_balance_err = (en.E_mot - (en.cap_delta + en.E_chop + en.E_rloss + en.magnetic)) / Math.max(1.0, en.ke0);
+  en.shares = {};
+  for (const k of ['E_wt', 'E_mot', 'E_brake', 'E_damp', 'E_fric', 'E_roll']) en.shares[k] = diss > 0 ? en[k] / diss : 0.0;
+  en.shares.E_chop = diss > 0 ? en.E_chop / diss : 0.0;
+
+  const m = {
+    stopped: y[IV] <= 0.0,
+    runout: y[IX],
+    t_stop: t,
+    peak_hook_load: pk.hook,
+    peak_g: pk.a / 9.81,
+    peak_tension: Math.max(...pk.ten),
+    peak_lateral: pk.lat,
+    track_rms: nsq ? Math.sqrt(sq / nsq) : 0.0,
+    vbus_max: vbusMax,
+    vbus_min: vbusMin,
+    v0_est: ctrl.v0_est,
+    y0_est: ctrl.y0_est,
+    speed_bin: ctrl.sbin,
+    weight_bin: ctrl.wbin,
+    plate: ctrl.plate,
+    assist: ctrl.alpha,
+    runout_target: ctrl.runout_target,
+    bsc_active: ctrl.bsc_active,
+    twister_share: en.shares.E_wt,
+  };
+  const [lp, ls, lp0, ls0] = sideGeometry(y[IX], plant.y0, plant.b);
+  const sizing = {
+    motor_torque_brake_kNm: Math.max(...pk.tmot) / 1e3,
+    motor_torque_assist_kNm: -Math.min(...pk.tmot_neg) / 1e3,
+    motor_power_regen_MW: Math.max(...pk.pmot) / 1e6,
+    motor_power_motoring_MW: -Math.min(...pk.pmot_neg) / 1e6,
+    motor_current_A: Math.max(...pk.imax),
+    brake_torque_kNm: Math.max(...pk.tbr) / 1e3,
+    brake_energy_MJ: Math.max(en.side[0].E_brake, en.side[1].E_brake) / 1e6,
+    twister_torque_kNm: Math.max(...pk.twt) / 1e3,
+    twister_energy_MJ: Math.max(en.side[0].E_wt, en.side[1].E_wt) / 1e6,
+    shaft_speed_rpm: Math.max(...pk.w) * 60 / (2 * Math.PI),
+    chopper_power_MW: pk.pchop / 1e6,
+    chopper_energy_MJ: en.E_chop / 1e6,
+    cable_tension_kN: Math.max(...pk.ten) / 1e3,
+    vbus_max_V: vbusMax,
+    payout_m: Math.max(lp - lp0, ls - ls0),
+  };
+  const fail = checkLimits(m, d.limits);
+  return { metrics: m, sizing, energy: en, tasks: sched.report(), events, marks, trace,
+           fail_reasons: fail, ok: fail.length === 0 };
+}
+
+// ============================================================ cevrim
+function retract(d, payout, plateRet) {
+  const cy = d.cycle, sh = d.shaft, mo = d.motor, tw = d.twister;
+  const p = plateRet === undefined ? cy.retract_plate : plateRet;
+  const k = tw.k_max * Math.max(tw.plate_min, p);
+  const r = sh.radius;
+  const torque = v => { const w = v / r; return k * w * w + sh.friction * w + cy.retract_tension * r; };
+  let v = cy.retract_speed;
+  if (torque(v) > mo.t_max) {
+    const A = k, B = sh.friction, C = cy.retract_tension * r - mo.t_max;
+    const disc = B * B - 4 * A * C;
+    const w = A > 0 ? (-B + Math.sqrt(Math.max(0.0, disc))) / (2 * A) : -C / B;
+    v = Math.max(0.1, w * r);
+  }
+  if (payout <= 0.0) return { t: 0.0, v, torque: 0.0, power: 0.0, e_wt: 0.0 };
+  const t = payout / v + v / cy.retract_accel;
+  const tq = torque(v);
+  const w = v / r;
+  return { t, v, torque: tq, power: tq * w, e_wt: k * w * w * w * (payout / v) };
+}
+
+function cycleTime(d, res, plateNext, rng) {
+  const cy = d.cycle, tw = d.twister, m = res.metrics;
+  const payout = res.sizing.payout_m;
+  const pArr = m.plate;
+  const pRet = Math.max(tw.plate_min, cy.retract_plate);
+  const pNext = plateNext === undefined ? pArr : plateNext;
+  const tPlate1 = Math.abs(pArr - pRet) / tw.plate_rate;
+  const rr = retract(d, payout, pRet);
+  const tPlate2 = Math.abs(pRet - pNext) / tw.plate_rate;
+  const resid = Math.max(0.0, tPlate2 - rr.t);
+  let faults = 0;
+  if (rng && cy.comm_fault_prob > 0.0) while (rng.random() < cy.comm_fault_prob && faults < 5) faults++;
+  const parts = { arrest: m.t_stop, release: Math.max(cy.hook_release, tPlate1), retract: rr.t,
+                  plate_wait: resid, ready: cy.ready_checks, comm_retry: faults * cy.comm_retry };
+  let total = 0; for (const k in parts) total += parts[k];
+  return { total, parts, retract: rr };
+}
+
+const DEFAULT_SEQUENCE = [
+  [22000, 65, 0.0], [20000, 62, 1.5], [16000, 60, -1.0], [24000, 58, 0.5], [12000, 56, 2.0],
+  [21000, 64, -2.0], [18000, 61, 0.0],
+];
+
+// Iletisim hatasi uretecleri Python'dan farklidir: comm_fault_prob > 0 ise dizi Python'la
+// birebir ayni olmaz (istatistik olarak ayni). Varsayilan (0) birebir aynidir.
+function* recoverySteps(d, n = 28, interval = 45.0, sequence, seed = 1) {
+  const seq = sequence || DEFAULT_SEQUENCE;
+  const rng = rngFor('recovery:' + seed);
+  const tw = d.twister;
+  const temp = [tw.t_ambient, tw.t_ambient];
+  const cap = tw.water_mass * tw.cp;
+  for (let i = 0; i < n; i++) {
+    const [mass, v, y0] = seq[i % seq.length];
+    const nxt = seq[(i + 1) % seq.length];
+    const di = mergeDesign(d, { ac: { mass, entry_speed: v, offset: y0 } });
+    di.twister_temp = Math.max(temp[0], temp[1]);
+    const r = simulate(di);
+    const wbNext = weightBin(d.sched, nxt[0] + d.faults.weight_est_error);
+    const ct = cycleTime(di, r, d.sched.plate_by_weight[wbNext], rng);
+    for (let k = 0; k < 2; k++) temp[k] += (r.energy.side[k].E_wt + ct.retract.e_wt) / cap;
+    yield { i: i + 1, mass, speed: v, offset: y0, ok: r.ok, fail: r.fail_reasons.join(','),
+            runout: r.metrics.runout, peak_g: r.metrics.peak_g, cycle: ct.total, parts: ct.parts,
+            temp_peak: Math.max(temp[0], temp[1]), temp_start: di.twister_temp };
+    for (let k = 0; k < 2; k++)
+      temp[k] = tw.t_ambient + (temp[k] - tw.t_ambient) * Math.exp(-interval / tw.cooling_tau);
+  }
+}
+
+function recoverySummary(d, rows, interval) {
+  const n = rows.length;
+  return {
+    n, interval,
+    all_ok: rows.every(r => r.ok),
+    max_cycle: Math.max(...rows.map(r => r.cycle)),
+    mean_cycle: rows.reduce((s, r) => s + r.cycle, 0) / n,
+    cycle_req: d.cycle.requirement,
+    cycle_ok: rows.every(r => r.cycle <= d.cycle.requirement),
+    rate_ok: rows.every(r => r.cycle <= interval),
+    temp_max: Math.max(...rows.map(r => r.temp_peak)),
+    temp_ok: rows.every(r => r.temp_peak <= d.twister.t_max),
+  };
+}
+
+const FAULTS = [
+  ['arıza yok', {}],
+  ['PCS kaybı t=0.3 s', { faults: { pcs_loss_time: 0.3 } }],
+  ['PCS kaybı t=1.2 s', { faults: { pcs_loss_time: 1.2 } }],
+  ['iskele motoru t=0.3 s', { faults: { motor_fail_time: 0.3, motor_fail_side: 'port' } }],
+  ['iskele türbini t=0.3 s', { faults: { twister_fail_time: 0.3, twister_fail_side: 'port' } }],
+  ['iskele türbini, TANINMAZ', { faults: { twister_fail_time: 0.3, twister_fail_side: 'port' }, ctrl: { twister_detect: false } }],
+  ['AEC çökmesi t=0.5 s', { faults: { aec_fail_time: 0.5 } }],
+  ['iskele freni yok + PCS 0.3 s', { faults: { brake_fail_side: 'port', pcs_loss_time: 0.3 } }],
+  ['ağırlık −4000 kg', { faults: { weight_est_error: -4000.0 } }],
+];
+
+
+return {defaultDesign, mergeDesign, validate, simulate, cycleTime, retract, recoverySteps, recoverySummary, weightBin, speedBin, refProfile, FAULTS, DEFAULT_SEQUENCE, TRACE_KEYS, SIDES};
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x,d=1) => (x===undefined||x===null||!isFinite(x)) ? '—' : x.toFixed(d);
+const S = AAGSIM;
+
+// ============================================================ tasarim durumu
+let D = S.defaultDesign();
+let FAULT_T = 0.3;
+const wbin = () => S.weightBin(D.sched, D.ac.mass + D.faults.weight_est_error);
+const SIDE_TR = {port:'iskele', stbd:'sancak'};
+const activeFaultTimes = () => [D.faults.pcs_loss_time, D.faults.motor_fail_time, D.faults.twister_fail_time, D.faults.aec_fail_time].filter(t => t >= 0);
+function setFaultTimes(t){
+  FAULT_T = t;
+  for (const k of ['pcs_loss_time','motor_fail_time','twister_fail_time','aec_fail_time']) if (D.faults[k] >= 0) D.faults[k] = t;
+}
+const kNm = v => (v/1000).toFixed(0)+' kN·m';
+
+// Her kontrol tasarim nesnesinin bir alanina baglidir (iki yonlu).
+const GROUPS = [
+ ['Uçak', [
+  {id:'mass', label:'Kanca ağırlığı', min:8000, max:30000, step:500, get:()=>D.ac.mass, set:v=>D.ac.mass=v, fmt:v=>(v/1000).toFixed(1)+' t'},
+  {id:'speed', label:'Temas hızı', min:45, max:82, step:1, get:()=>D.ac.entry_speed, set:v=>D.ac.entry_speed=v, fmt:v=>v+' m/s'},
+  {id:'offset', label:'Merkez hattından kaçıklık', min:-8, max:8, step:0.5, get:()=>D.ac.offset, set:v=>D.ac.offset=v, fmt:v=>(v>0?'+':'')+v.toFixed(1)+' m '+(v>0?'(iskele)':v<0?'(sancak)':'')},
+  {id:'werr', label:'Ağırlık bilgisi hatası', min:-6000, max:6000, step:500, get:()=>D.faults.weight_est_error, set:v=>D.faults.weight_est_error=v, fmt:v=>(v>0?'+':'')+v+' kg', hint:'Uçak ayar dosyasındaki ağırlık − gerçek'},
+  {id:'thrust', label:'Motor itkisi', type:'select', opts:[['-1','arrest boyunca tam gaz'],['0.5','0,5 s’de rölantiye'],['1','1 s’de rölantiye']], get:()=>String(D.ac.thrust_cut_time<0?-1:D.ac.thrust_cut_time), set:v=>D.ac.thrust_cut_time=parseFloat(v)},
+ ]],
+ ['Su türbini', [
+  {id:'kmax', label:'Türbin katsayısı k (taraf)', min:8, max:40, step:0.2, get:()=>D.twister.k_max, set:v=>D.twister.k_max=v, fmt:v=>v.toFixed(1), hint:'T = k · plaka · ω|ω|  (tam kapalı plaka)'},
+  {id:'plate', label:()=>'Plaka — ağırlık sınıfı '+wbin(), min:0.25, max:1, step:0.05, get:()=>D.sched.plate_by_weight[wbin()], set:v=>D.sched.plate_by_weight[wbin()]=v, fmt:v=>v.toFixed(2), hint:'WTC angajmandan önce bu konuma gelir'},
+  {id:'water', label:'Su kütlesi (taraf)', min:300, max:3000, step:50, get:()=>D.twister.water_mass, set:v=>D.twister.water_mass=v, fmt:v=>v+' kg', hint:'Ardışık inişte ısınmayı belirler'},
+ ]],
+ ['Motor ve güç sistemi', [
+  {id:'mtmax', label:'Motor tork limiti (taraf)', min:50, max:400, step:5, get:()=>D.motor.t_max/1e3, set:v=>{D.motor.t_max=v*1e3; D.motor.i_max=Math.max(1, v*1e3/D.motor.kt*(3750*60/220e3));}, fmt:v=>v+' kN·m', hint:'İnverter akım limiti torkla birlikte ölçeklenir'},
+  {id:'pcs', label:'DC bara', type:'select', opts:[['1','iki motor ortak bara'],['0','her motora ayrı bara']], get:()=>D.pcs.shared?'1':'0', set:v=>D.pcs.shared=v==='1'},
+  {id:'cbank', label:'Kondansatör bankası', min:0.3, max:4, step:0.1, get:()=>D.pcs.c_bank, set:v=>D.pcs.c_bank=v, fmt:v=>v.toFixed(1)+' F'},
+ ]],
+ ['Mekanik fren (BSC)', [
+  {id:'btmax', label:'Fren torku (taraf)', min:0, max:400, step:5, get:()=>D.brake.t_max/1e3, set:v=>D.brake.t_max=v*1e3, fmt:v=>v+' kN·m'},
+  {id:'btau', label:'Hidrolik gecikme', min:10, max:300, step:5, get:()=>D.brake.tau*1e3, set:v=>D.brake.tau=v/1e3, fmt:v=>v+' ms'},
+ ]],
+ ['Kontrol yazılımı', [
+  {id:'assist', label:()=>'Angajman desteği α — sınıf '+wbin(), min:0, max:1.2, step:0.05, get:()=>D.sched.assist_by_weight[wbin()], set:v=>D.sched.assist_by_weight[wbin()]=v, fmt:v=>v.toFixed(2), hint:'Motor yakalamanın başında mili hızlandırır'},
+  {id:'est', label:'Hız kestirimi', type:'select', opts:[['enc2','enkoder, iki aşamalı (esneme telafili)'],['enc1','enkoder, tek anlık örnek'],['oracle','gerçek değer (karşılaştırma)']], get:()=>D.ctrl.estimator==='oracle'?'oracle':(D.ctrl.stretch_comp?'enc2':'enc1'), set:v=>{D.ctrl.estimator=v==='oracle'?'oracle':'encoder'; D.ctrl.stretch_comp=v!=='enc1';}},
+  {id:'xsnap', label:'Kesin hız kestirimi', min:10, max:30, step:1, get:()=>D.ctrl.x_snap, set:v=>D.ctrl.x_snap=v, fmt:v=>v+' m travel'},
+  {id:'lat', label:'Taraf gerilimleri', type:'select', opts:[['equal','eşit gerilim'],['null','yanal kuvveti sıfırla']], get:()=>D.ctrl.lateral, set:v=>D.ctrl.lateral=v},
+  {id:'route', label:'Tork yönlendirme', type:'select', opts:[['1','motor önce, fazlası frene'],['0','fren yalnızca arızada']], get:()=>D.ctrl.brake_routing?'1':'0', set:v=>D.ctrl.brake_routing=v==='1'},
+  {id:'tdet', label:'Türbin arızası tanıma', type:'select', opts:[['1','var (su basıncı izleniyor)'],['0','yok']], get:()=>D.ctrl.twister_detect?'1':'0', set:v=>D.ctrl.twister_detect=v==='1'},
+ ]],
+ ['Arızalar', [
+  {id:'ft', label:'Arıza anı', min:0, max:2.5, step:0.05, get:()=>{const a=activeFaultTimes(); return a.length?a[0]:FAULT_T;}, set:v=>setFaultTimes(v), fmt:v=>v.toFixed(2)+' s'},
+  {id:'fpcs', label:'PCS (güç sistemi) kaybı', type:'select', opts:[['0','yok'],['1','var']], get:()=>D.faults.pcs_loss_time>=0?'1':'0', set:v=>D.faults.pcs_loss_time=v==='1'?FAULT_T:-1},
+  {id:'fmot', label:'Motor / inverter arızası', type:'select', opts:[['','yok'],['port','iskele'],['stbd','sancak']], get:()=>D.faults.motor_fail_time>=0?D.faults.motor_fail_side:'', set:v=>{ if(v){D.faults.motor_fail_side=v; D.faults.motor_fail_time=FAULT_T;} else D.faults.motor_fail_time=-1; }},
+  {id:'ftw', label:'Su türbini arızası', type:'select', opts:[['','yok'],['port','iskele'],['stbd','sancak']], get:()=>D.faults.twister_fail_time>=0?D.faults.twister_fail_side:'', set:v=>{ if(v){D.faults.twister_fail_side=v; D.faults.twister_fail_time=FAULT_T;} else D.faults.twister_fail_time=-1; }},
+  {id:'faec', label:'Ana kontrolcü (AEC) çökmesi', type:'select', opts:[['0','yok'],['1','var → BSC devralır']], get:()=>D.faults.aec_fail_time>=0?'1':'0', set:v=>D.faults.aec_fail_time=v==='1'?FAULT_T:-1},
+  {id:'fbrk', label:'Fren yok', type:'select', opts:[['','—'],['port','iskele'],['stbd','sancak']], get:()=>D.faults.brake_fail_side, set:v=>D.faults.brake_fail_side=v},
+ ]],
+];
+const CTL = {};
+function buildAside(){
+  const A = $('aside');
+  for (const [title, ctls] of GROUPS){
+    const g = document.createElement('div'); g.className='group';
+    g.innerHTML = '<h2>'+title+'</h2>';
+    for (const c of ctls){
+      CTL[c.id] = c;
+      const w = document.createElement('div'); w.className='ctl';
+      const lab = typeof c.label === 'function' ? '' : c.label;
+      if (c.type === 'select'){
+        w.innerHTML = '<label for="'+c.id+'"><span id="'+c.id+'_l">'+lab+'</span></label><select id="'+c.id+'">'+
+          c.opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select>';
+      } else {
+        w.innerHTML = '<label for="'+c.id+'"><span id="'+c.id+'_l">'+lab+'</span><span class="val" id="'+c.id+'_v"></span></label>'+
+          '<input type="range" id="'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'">';
+      }
+      if (c.hint) w.innerHTML += '<div class="hint">'+c.hint+'</div>';
+      g.appendChild(w);
+    }
+    A.appendChild(g);
+  }
+  const g = document.createElement('div'); g.className='group';
+  g.innerHTML = '<h2>Tasarım dosyası</h2><div class="btnrow">'+
+    '<button class="pb" id="dl">JSON indir</button>'+
+    '<label class="pb" style="display:inline-block">JSON yükle<input type="file" id="ul" accept=".json,application/json" hidden></label>'+
+    '<button class="pb" id="rs">Varsayılan</button></div>'+
+    '<div class="hint" style="font-size:.68rem;color:var(--fg-faint);margin-top:6px">Python ile ortak biçim (<code>designs/*.json</code>). Kısmi dosya da olur: verilmeyen alanlar varsayılan kalır.</div>'+
+    '<div class="err" id="ulerr"></div>';
+  A.appendChild(g);
+  for (const id in CTL){
+    const el = $(id), c = CTL[id];
+    el.addEventListener(c.type==='select'?'change':'input', ()=>{
+      c.set(c.type==='select' ? el.value : parseFloat(el.value));
+      clearPreset(); schedule();
+    });
+  }
+  $('dl').onclick = ()=>{
+    const blob = new Blob([JSON.stringify(D, null, 2)+'\n'], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tasarim.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  };
+  $('ul').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(txt => {
+      try {
+        const warn = [];
+        const nd = S.mergeDesign(S.defaultDesign(), JSON.parse(txt), warn);
+        S.validate(nd);
+        D = nd; clearPreset(); syncControls(); run(true);
+        $('ulerr').textContent = warn.length ? 'Bilinmeyen alanlar yok sayıldı: '+warn.join(', ') : '';
+      } catch(err){ $('ulerr').textContent = 'Yüklenemedi: '+err.message; }
+      e.target.value = '';
+    });
+  };
+  $('rs').onclick = ()=>applyPreset(0);
+}
+function syncControls(){
+  for (const id in CTL){
+    const c = CTL[id], el = $(id);
+    const v = c.get();
+    el.value = v;
+    if (typeof c.label === 'function') $(id+'_l').textContent = c.label();
+    const ve = $(id+'_v'); if (ve && c.fmt) ve.textContent = c.fmt(parseFloat(el.value));
+  }
+}
+
+// ============================================================ hazir durumlar
+const HAFIF = {weight_edges:[10000,14000,18000], plate_by_weight:[0.25,0.4,0.6,1.0], assist_by_weight:[1.0,0.9,0.7,0.3]};
+const PRESETS = [
+  ['Nominal', {}],
+  ['Kaçık angajman +4 m', {ac:{offset:4}}],
+  ['Hafif uçak 8 t @ 68 m/s', {ac:{mass:8000, entry_speed:68}}],
+  ['… hafif köşe tasarımıyla', {ac:{mass:8000, entry_speed:68}, sched:HAFIF}],
+  ['PCS kaybı — fren devrede', {faults:{pcs_loss_time:0.3}}],
+  ['PCS kaybı — fren yok', {faults:{pcs_loss_time:0.3}, brake:{t_max:0}}],
+  ['Türbin arızası — tanınmıyor', {faults:{twister_fail_time:0.3}, ctrl:{twister_detect:false}}],
+  ['AEC çökmesi → BSC', {faults:{aec_fail_time:0.5}}],
+  ['Ağırlık bilgisi −4000 kg', {ac:{mass:16000, entry_speed:68}, faults:{weight_est_error:-4000}}],
+  ['Tek anlık hız örneği', {ctrl:{stretch_comp:false}}],
+];
+function clearPreset(){ [...$('presets').children].forEach(b=>b.setAttribute('aria-pressed','false')); }
+function applyPreset(i){
+  D = S.mergeDesign(S.defaultDesign(), PRESETS[i][1]);
+  const a = activeFaultTimes(); FAULT_T = a.length ? a[0] : 0.3;
+  [...$('presets').children].forEach((b,k)=>b.setAttribute('aria-pressed', k===i));
+  syncControls(); run(true);
+}
+PRESETS.forEach(([name],i)=>{
+  const b = document.createElement('button');
+  b.className='preset'; b.textContent=name; b.setAttribute('aria-pressed', i===0);
+  b.onclick=()=>applyPreset(i); $('presets').appendChild(b);
+});
+
+// ============================================================ cizim yardimcilari
+function fit(cv){
+  const r = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 600;
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const h = parseInt(cv.dataset.h, 10);
+  if (cv.width !== Math.round(w*r) || cv.height !== Math.round(h*r)){ cv.width = Math.round(w*r); cv.height = Math.round(h*r); }
+  cv.style.height = h + 'px';
+  const g = cv.getContext('2d');
+  g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,w,h);
+  return {g, w, h};
+}
+function niceStep(v){
+  if (v <= 0) return 1;
+  const e = Math.pow(10, Math.floor(Math.log10(v))), m = v/e;
+  for (const c of [1,1.5,2,2.5,3,4,5,7.5,10]) if (m <= c + 1e-9) return c*e;
+  return 10*e;
+}
+function axisRange(lo, hi){
+  if (hi - lo < 1e-9) hi = lo + 1;
+  const step = niceStep((hi-lo)/4);
+  const a = Math.floor(lo/step)*step;
+  const n = Math.max(2, Math.ceil((hi-a)/step - 1e-9));
+  return {lo:a, step, n};
+}
+function chart(cv, o){
+  const {g,w,h} = fit(cv);
+  const ml=46, mr=10, mt=8, mb=22, pw=w-ml-mr, ph=h-mt-mb;
+  const xs = o.x, xmin = o.xmin||0, xmax = o.xmax || Math.max(1, xs[xs.length-1]||1);
+  let dmax=-Infinity, dmin=Infinity;
+  for (const s of o.series) for (const v of s.data){ if(v>dmax)dmax=v; if(v<dmin)dmin=v; }
+  if (!isFinite(dmax)){ dmax=1; dmin=0; }
+  for (const L of (o.lines||[])) dmax = Math.max(dmax, L.y);
+  const lo = o.ymin !== undefined ? Math.min(dmin, o.ymin) : (dmin >= 0 ? 0 : dmin);
+  const ax = axisRange(lo, dmax);
+  const ymin = ax.lo, ymax = ax.lo + ax.n*ax.step;
+  const X = v => ml + (v-xmin)/(xmax-xmin)*pw;
+  const Y = v => mt + ph - (v-ymin)/(ymax-ymin||1)*ph;
+  const dec = ax.step < 1 ? (ax.step < 0.1 ? 2 : 1) : 0;
+  g.font = '10px '+css('--font-mono'); g.strokeStyle = css('--line'); g.fillStyle = css('--fg-faint'); g.lineWidth = 1;
+  for (let k=0;k<=ax.n;k++){
+    const yv = ymin + ax.step*k, y = Math.round(Y(yv))+.5;
+    g.globalAlpha = Math.abs(yv) < 1e-9 ? 1 : .45;
+    g.beginPath(); g.moveTo(ml,y); g.lineTo(w-mr,y); g.stroke(); g.globalAlpha=1;
+    g.textAlign='right'; g.textBaseline='middle'; g.fillText(yv.toFixed(dec), ml-5, y);
+  }
+  g.textAlign='center'; g.textBaseline='top';
+  const xlw = g.measureText(o.xLabel).width;
+  for (let k=0;k<4;k++){ const xv = xmin + (xmax-xmin)*k/4; if (X(xv) + 14 < w-mr-xlw-6) g.fillText(xv.toFixed(xmax-xmin>20?0:1), X(xv), h-mb+5); }
+  g.textAlign='right'; g.fillText(o.xLabel, w-mr, h-mb+5);
+  for (const L of (o.lines||[])){
+    g.strokeStyle = L.color; g.setLineDash([4,3]); g.lineWidth=1;
+    g.beginPath(); const yl=Math.round(Y(L.y))+.5; g.moveTo(ml,yl); g.lineTo(w-mr,yl); g.stroke(); g.setLineDash([]);
+  }
+  for (const s of o.series){
+    g.strokeStyle = s.color; g.lineWidth = s.w || 1.8; if (s.dash) g.setLineDash(s.dash);
+    g.beginPath();
+    let started = false;
+    for (let k=0;k<xs.length;k++){
+      const v = s.data[k]; if (v === null || !isFinite(v)){ started=false; continue; }
+      const px=X(xs[k]), py=Y(v); started ? g.lineTo(px,py) : g.moveTo(px,py); started = true;
+    }
+    g.stroke(); g.setLineDash([]);
+    if (s.dots){ g.fillStyle = s.color; for (let k=0;k<xs.length;k++){ g.beginPath(); g.arc(X(xs[k]), Y(s.data[k]), 2.5, 0, 7); g.fill(); } }
+  }
+  if (o.cursor !== undefined){
+    g.strokeStyle = css('--fg-dim'); g.globalAlpha=.5; g.lineWidth=1;
+    g.beginPath(); const cx=Math.round(X(o.cursor))+.5; g.moveTo(cx,mt); g.lineTo(cx,mt+ph); g.stroke(); g.globalAlpha=1;
+  }
+  return {X,Y};
+}
+
+// ============================================================ guverte
+function drawDeck(res, i){
+  const {g,w,h} = fit($('deck'));
+  const tr = res.trace, B = D.deck.half_span, y0 = D.ac.offset;
+  const xmaxm = Math.max(115, Math.ceil((res.metrics.runout+12)/10)*10);
+  const ml=64, mr=12, mt=10, mb=24, pw=w-ml-mr, ph=h-mt-mb;
+  const X = m => ml + m/xmaxm*pw;
+  const ys = B + 3;
+  const Y = m => mt + ph/2 - m*(ph/2)/ys;
+  g.fillStyle = css('--deck'); g.fillRect(X(-3), Y(ys), X(xmaxm)-X(-3), Y(-ys)-Y(ys));
+  g.strokeStyle = css('--deck-mark'); g.lineWidth=2; g.setLineDash([14,11]);
+  g.beginPath(); g.moveTo(X(-3),Y(0)); g.lineTo(X(xmaxm),Y(0)); g.stroke(); g.setLineDash([]);
+  g.font='10px '+css('--font-mono'); g.textAlign='center'; g.textBaseline='top';
+  for (let m=0;m<=xmaxm;m+=10){
+    g.strokeStyle=css('--deck-mark'); g.globalAlpha=.55; g.lineWidth=1;
+    g.beginPath(); g.moveTo(Math.round(X(m))+.5, Y(-ys)); g.lineTo(Math.round(X(m))+.5, Y(-ys)-7); g.stroke();
+    g.globalAlpha=1; g.fillStyle=css('--fg-faint');
+    if (X(m) < w-mr-58) g.fillText(m, X(m), h-mb+5);
+  }
+  g.textAlign='right'; g.fillText('travel [m]', w-mr, h-mb+5);
+  const mark = (m,color,label,top)=>{
+    g.strokeStyle=color; g.lineWidth=1.5; g.setLineDash([5,4]);
+    g.beginPath(); g.moveTo(X(m), Y(ys)); g.lineTo(X(m), Y(-ys)); g.stroke(); g.setLineDash([]);
+    g.fillStyle=color; g.textBaseline='top';
+    const near = X(m) > w-mr-90; g.textAlign = near ? 'right' : 'left';
+    g.fillText(label, near ? X(m)-4 : X(m)+4, top ? Y(ys)+3 : Y(-ys)-14);
+  };
+  mark(res.metrics.runout_target, css('--accent'), 'hedef '+fmt(res.metrics.runout_target,0)+' m', true);
+  mark(D.limits.max_runout, css('--bad'), 'limit '+fmt(D.limits.max_runout,0)+' m', false);
+  // kestirim anlari
+  res.marks.forEach((mk, j)=>{
+    const xm = mk[2];
+    g.fillStyle = css('--motor'); g.strokeStyle = css('--motor'); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X(xm), Y(ys)); g.lineTo(X(xm)-4, Y(ys)+7); g.lineTo(X(xm)+4, Y(ys)+7); g.closePath(); g.fill();
+    g.textAlign = 'left'; g.textBaseline='top';
+    g.fillText(mk[1]==='snap'?'v₀ geçici':'v₀ kesin', X(xm) + 6, Y(ys) + (j === 0 ? 11 : 2));
+  });
+  // makaralar ve taraf adlari
+  const x = tr.x[i], tp = tr.ten_p[i], tsb = tr.ten_s[i];
+  g.textAlign='right'; g.textBaseline='middle';
+  for (const [lab, yy, T, col] of [['İSKELE', B, tp, css('--port')], ['SANCAK', -B, tsb, css('--stbd')]]){
+    g.fillStyle = col; g.font='600 10px '+css('--font-ui'); g.fillText(lab, ml-10, Y(yy)-7);
+    g.font='10px '+css('--font-mono'); g.fillText(fmt(T/1e3,0)+' kN', ml-10, Y(yy)+7);
+  }
+  const lw = T => 1 + Math.min(6, T/120e3);
+  g.lineCap='round';
+  g.strokeStyle = css('--port'); g.lineWidth = lw(tp);
+  g.beginPath(); g.moveTo(X(0), Y(B)); g.lineTo(X(x), Y(y0)); g.stroke();
+  g.strokeStyle = css('--stbd'); g.lineWidth = lw(tsb);
+  g.beginPath(); g.moveTo(X(0), Y(-B)); g.lineTo(X(x), Y(y0)); g.stroke();
+  g.fillStyle = css('--fg');
+  for (const s of [B,-B]){ g.beginPath(); g.arc(X(0), Y(s), 5, 0, 7); g.fill(); }
+  // iz ve ucak
+  g.strokeStyle = css('--fg-faint'); g.globalAlpha=.45; g.lineWidth=1;
+  g.beginPath(); g.moveTo(X(-3), Y(y0)); g.lineTo(X(x), Y(y0)); g.stroke(); g.globalAlpha=1;
+  g.save(); g.translate(X(x), Y(y0)); g.fillStyle = css('--fg');
+  g.beginPath(); g.moveTo(14,0); g.lineTo(-8,5); g.lineTo(-10,0); g.lineTo(-8,-5); g.closePath(); g.fill();
+  g.fillRect(-4,-15,4,30); g.fillRect(-10,-8,3,16);
+  g.restore();
+  // yanal kuvvet oku
+  const lat = tr.lateral[i];
+  if (Math.abs(lat) > 5e3){
+    const L = Math.min(40, Math.abs(lat)/8e3)*Math.sign(lat);
+    g.strokeStyle = css('--bad'); g.fillStyle = css('--bad'); g.lineWidth = 2;
+    const ax = X(x)-22, ay = Y(y0);
+    g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, ay - L); g.stroke();
+    g.beginPath(); g.moveTo(ax, ay-L-Math.sign(L)*6); g.lineTo(ax-4, ay-L); g.lineTo(ax+4, ay-L); g.closePath(); g.fill();
+    g.textAlign='right'; g.textBaseline='middle'; g.fillText('yanal '+fmt(Math.abs(lat)/1e3,0)+' kN', ax-6, ay-L/2);
+  }
+}
+
+// ============================================================ iki mil
+function drawShafts(res, i){
+  const {g,w,h} = fit($('shafts'));
+  const tr = res.trace;
+  const sc = Math.max(250e3, D.motor.t_max, D.brake.t_max, res.sizing.twister_torque_kNm*1e3) * 1.05;
+  const ml=150, mr=110, pw=w-ml-mr, zero = ml + pw*0.32;
+  const X = v => zero + v/sc*(pw*0.68);
+  const rows = [['İskele', 'p', css('--port'), 0], ['Sancak', 's', css('--stbd'), 1]];
+  const rh = h/2;
+  g.font='10px '+css('--font-mono');
+  for (const [name, sfx, col, r] of rows){
+    const y0 = r*rh + 8;
+    const vals = [['türbin', tr['twt_'+sfx][i], css('--twister')], ['motor', tr['tmot_'+sfx][i], css('--motor')], ['fren', tr['tbr_'+sfx][i], css('--brake')]];
+    g.fillStyle = col; g.font='600 12px '+css('--font-ui'); g.textAlign='left'; g.textBaseline='top';
+    g.fillText(name+' mili', 0, y0);
+    g.font='10px '+css('--font-mono'); g.fillStyle = css('--fg-dim');
+    const wv = tr['w_'+sfx][i];
+    g.fillText(fmt(wv*60/(2*Math.PI),0)+' rpm', 0, y0+18);
+    g.fillText('halat '+fmt(tr['ten_'+sfx][i]/1e3,0)+' kN', 0, y0+32);
+    const bh = (rh-20)/3;
+    vals.forEach(([lab, v, c], k)=>{
+      const yy = y0 + k*bh;
+      g.fillStyle = css('--surface-2'); g.fillRect(ml, yy+2, pw, bh-5);
+      g.fillStyle = c; const a = X(0), b = X(v); g.fillRect(Math.min(a,b), yy+2, Math.abs(b-a), bh-5);
+      g.fillStyle = css('--fg-faint'); g.textAlign='right'; g.textBaseline='middle'; g.fillText(lab, ml-6, yy+bh/2);
+      g.fillStyle = css('--fg'); g.textAlign='left'; g.fillText((v/1e3).toFixed(0)+' kN·m', w-mr+6, yy+bh/2);
+    });
+    g.strokeStyle = css('--fg-faint'); g.lineWidth=1;
+    g.beginPath(); g.moveTo(Math.round(X(0))+.5, y0); g.lineTo(Math.round(X(0))+.5, y0+rh-16); g.stroke();
+    // limit cizgileri
+    g.setLineDash([3,3]); g.strokeStyle = css('--motor'); g.globalAlpha=.6;
+    for (const lim of [D.motor.t_max, -D.motor.t_max]){ const lx=Math.round(X(lim))+.5; if (lx>ml && lx<ml+pw){ g.beginPath(); g.moveTo(lx, y0+bh); g.lineTo(lx, y0+2*bh-3); g.stroke(); } }
+    g.setLineDash([]); g.globalAlpha=1;
+  }
+}
+
+// ============================================================ olay seridi
+function drawStrip(res){
+  const {g,w,h} = fit($('strip'));
+  const tr = res.trace, tmax = Math.max(0.1, tr.t[tr.t.length-1] || 0.1);
+  const ml=118, mr=10, mt=4, mb=20, pw=w-ml-mr;
+  const X = t => ml + Math.min(1, t/tmax)*pw;
+  const rows = ['arıza', 'BSC sürüyor', 'fren devrede', 'kestirim'];
+  const rh = (h-mt-mb)/rows.length;
+  g.font='10px '+css('--font-mono'); g.textBaseline='middle';
+  rows.forEach((lab,i)=>{
+    const y = mt + i*rh;
+    g.fillStyle = css('--surface-2'); g.fillRect(ml, y+2, pw, rh-4);
+    g.fillStyle = css('--fg-faint'); g.textAlign='right'; g.fillText(lab, ml-6, y+rh/2);
+  });
+  const LBL = {PCS_KAYBI:'PCS', AEC_COKTU:'AEC', MOTOR_ARIZASI_port:'motor İ', MOTOR_ARIZASI_stbd:'motor S', TURBIN_ARIZASI_port:'türbin İ', TURBIN_ARIZASI_stbd:'türbin S'};
+  g.textAlign='left';
+  for (const [t, n] of res.events){
+    if (n === 'BSC_DEVRALDI') continue;
+    g.fillStyle = css('--bad'); g.fillRect(X(t)-1, mt+2, 2.5, rh-4);
+    g.fillStyle = css('--fg'); g.fillText(LBL[n]||n, X(t)+4, mt+rh/2);
+  }
+  const band = (row, arr, color) => {
+    g.fillStyle = color;
+    let a = null;
+    for (let k=0;k<arr.length;k++){
+      if (arr[k] && a===null) a = tr.t[k];
+      if ((!arr[k] || k===arr.length-1) && a!==null){ g.fillRect(X(a), mt+row*rh+2, Math.max(1.5, X(tr.t[k])-X(a)), rh-4); a=null; }
+    }
+  };
+  band(1, tr.bsc, css('--warn'));
+  band(2, tr.tbr_p.map((v,k)=>v>2e3 || tr.tbr_s[k]>2e3), css('--brake'));
+  for (const mk of res.marks){ g.fillStyle = css('--motor'); g.fillRect(X(mk[0])-1, mt+3*rh+2, 2.5, rh-4); }
+  if (res.marks.length){
+    const last = res.marks[res.marks.length-1];
+    const lbl = 'v₀ ' + res.marks.map(mk=>(mk[1]==='snap'?'geçici ':'kesin ')+fmt(mk[3],1)).join(' → ') + ' m/s';
+    g.fillStyle = css('--fg'); g.textAlign='left'; g.fillText(lbl, X(last[0])+6, mt+3*rh+rh/2);
+  }
+  g.fillStyle = css('--fg-faint'); g.textAlign='center'; g.textBaseline='top';
+  for (let k=0;k<4;k++){ const tv = tmax*k/4; g.fillText(tv.toFixed(1), X(tv), h-mb+4); }
+  g.textAlign='right'; g.fillText('t [s]', w-mr, h-mb+4);
+}
+
+// ============================================================ sonuc
+const SZ = [
+  ['motor_torque_brake_kNm','Motor torku, frenleme','kN·m',0],
+  ['motor_torque_assist_kNm','Motor torku, motorlama/destek','kN·m',0],
+  ['motor_power_regen_MW','Motor gücü, rejeneratif','MW',1],
+  ['motor_power_motoring_MW','Motor gücü, motorlama','MW',1],
+  ['motor_current_A','Motor akımı','A',0],
+  ['brake_torque_kNm','Fren torku','kN·m',0],
+  ['brake_energy_MJ','Fren enerjisi (taraf)','MJ',2],
+  ['twister_torque_kNm','Türbin torku','kN·m',0],
+  ['twister_energy_MJ','Türbin enerjisi (taraf)','MJ',1],
+  ['shaft_speed_rpm','Mil hızı','rpm',0],
+  ['chopper_power_MW','Enerji boşaltma gücü','MW',1],
+  ['chopper_energy_MJ','Enerji boşaltma enerjisi','MJ',1],
+  ['cable_tension_kN','Halat gerilimi (taraf)','kN',0],
+  ['vbus_max_V','DC bara tepe','V',0],
+  ['payout_m','Halat boşaltımı (taraf)','m',1],
+];
+function paint(res){
+  const m = res.metrics, L = D.limits;
+  $('verdict').textContent = res.ok ? 'GEÇTİ' : 'KALDI';
+  $('verdict').className = 'vbadge ' + (res.ok ? 'pass' : 'fail');
+  const checks = [
+    ['Kaçış', m.runout, L.max_runout, 'm', 1],
+    ['Tepe yavaşlama', m.peak_g, L.peak_g, 'g', 2],
+    ['Kanca yükü', m.peak_hook_load/1e3, L.peak_hook_load/1e3, 'kN', 0],
+    ['Halat gerilimi', m.peak_tension/1e3, L.peak_tension/1e3, 'kN', 0],
+    ['Hız izleme RMS', m.track_rms, L.track_rms, 'm/s', 2],
+    ['DC bara', m.vbus_max, L.v_bus_max, 'V', 0],
+  ];
+  $('checks').innerHTML = (m.stopped ? '' : '<div class="check no"><div class="cl">Durma</div><div class="cv">durmadı</div></div>') +
+    checks.map(([lab,v,lim,u,d])=>'<div class="check '+(v<=lim?'ok':'no')+'"><div class="cl">'+lab+'</div><div class="cv">'+v.toFixed(d)+' '+u+' <span class="lim">/ '+lim.toFixed(d)+'</span></div></div>').join('');
+  const dv = m.v0_est - D.ac.entry_speed, dy = m.y0_est - D.ac.offset;
+  $('estnote').innerHTML = (m.stopped ? 'Uçak <b>'+fmt(m.runout)+' m</b>’de, t = '+fmt(m.t_stop,2)+' s’de durdu. ' :
+      '<b>Uçak '+fmt(D.t_max,0)+' s içinde durmadı</b>; gösterilen kaçış kesilmiş bir değer. ') +
+    'Kestirim: temas hızı <b>'+fmt(m.v0_est,2)+' m/s</b> (gerçek '+fmt(D.ac.entry_speed,1)+', hata '+(dv>=0?'+':'')+fmt(dv,2)+'), kaçıklık <b>'+fmt(m.y0_est,2)+' m</b> (gerçek '+fmt(D.ac.offset,1)+'). '+
+    'Sınıf (ağırlık, hız) = ('+m.weight_bin+', '+m.speed_bin+') → plaka '+fmt(m.plate,2)+', destek α '+fmt(m.assist,2)+', hedef kaçış '+fmt(m.runout_target,0)+' m.';
+  const tk = res.tasks;
+  const EVT = {PCS_KAYBI:'PCS kaybı', AEC_COKTU:'AEC çöktü', BSC_DEVRALDI:'BSC devraldı', MOTOR_ARIZASI_port:'iskele motoru arızası', MOTOR_ARIZASI_stbd:'sancak motoru arızası', TURBIN_ARIZASI_port:'iskele türbini arızası', TURBIN_ARIZASI_stbd:'sancak türbini arızası'};
+  $('evnote').innerHTML = (res.events.length ? res.events.map(([t,n])=>(EVT[n]||n)+' @ '+fmt(t,3)+' s').join(' · ')+'. ' : 'Arıza yok. ') +
+    'Görevler: AEC '+tk.aec.releases+' kez, BSC '+(m.bsc_active?'<b>devraldı</b>':'sıcak yedekte')+', kaçırılan son tarih '+Object.values(tk).reduce((s,x)=>s+x.deadline_misses,0)+'.';
+
+  const tr = res.trace;
+  chart($('c_v'), {x:tr.x, xLabel:'travel [m]', series:[
+    {data:tr.v_ref, color:css('--fg-faint'), w:1.4, dash:[5,4]},
+    {data:tr.v_est, color:css('--motor'), w:1.2},
+    {data:tr.v, color:css('--accent')}]});
+  chart($('c_h'), {x:tr.x, xLabel:'travel [m]', lines:[{y:L.peak_hook_load/1e3, color:css('--bad')}], series:[
+    {data:tr.ten_p.map(v=>v/1e3), color:css('--port'), w:1.3},
+    {data:tr.ten_s.map(v=>v/1e3), color:css('--stbd'), w:1.3},
+    {data:tr.hook.map(v=>v/1e3), color:css('--fg')}]});
+  for (const [id, s] of [['c_tp','p'],['c_ts','s']])
+    chart($(id), {x:tr.x, xLabel:'travel [m]', series:[
+      {data:tr['twt_'+s].map(v=>v/1e3), color:css('--twister')},
+      {data:tr['tmot_'+s].map(v=>v/1e3), color:css('--motor')},
+      {data:tr['tbr_'+s].map(v=>v/1e3), color:css('--brake')}]});
+  chart($('c_g'), {x:tr.x, xLabel:'travel [m]', lines:[{y:L.peak_g, color:css('--bad')}], series:[{data:tr.g, color:css('--accent')}]});
+  chart($('c_b'), {x:tr.t, xLabel:'t [s]', ymin:Math.min(6000, D.pcs.v_nom-300), lines:[{y:D.pcs.v_chop, color:css('--warn')},{y:L.v_bus_max, color:css('--bad')}], series:[{data:tr.vbus, color:css('--bus')}]});
+  drawStrip(res);
+
+  const e = res.energy, sh = e.shares;
+  const parts = [['türbin', sh.E_wt, css('--twister')], ['motor', sh.E_mot, css('--motor')], ['fren', sh.E_brake, css('--brake')],
+                 ['sürtünme', sh.E_fric, css('--fg-dim')], ['halat/yuvarlanma', sh.E_damp + sh.E_roll, css('--fg-faint')]];
+  $('ebar').innerHTML = parts.map(([n,v,c])=>'<span title="'+n+' %'+(100*v).toFixed(1)+'" style="background:'+c+';width:'+Math.max(0,100*v).toFixed(2)+'%">'+(v>0.09?(n+' %'+(100*v).toFixed(0)):'')+'</span>').join('');
+  $('enote').innerHTML = 'Giriş kinetik enerjisi <b>'+fmt(e.ke0/1e6,1)+' MJ</b> + itki işi '+fmt(e.E_thrust/1e6,1)+' MJ. Motorun geri kazandığının '+
+    fmt(e.E_chop/1e6,1)+' MJ’ü enerji boşaltma direncinde yakıldı. Enerji denge hatası %'+(100*e.balance_err).toFixed(4)+'.';
+
+  const ct = S.cycleTime(D, res);
+  const CP = [['arrest','arrest',css('--accent')],['release','kanca bırakma',css('--fg-faint')],['retract','geri sarma',css('--twister')],
+              ['plate_wait','plaka',css('--motor')],['ready','hazır kontrolü',css('--fg-dim')],['comm_retry','iletişim',css('--bad')]];
+  const full = Math.max(ct.total, D.cycle.requirement);
+  $('cbar').innerHTML = CP.map(([k,n,c])=>{ const v=ct.parts[k]; const pc=100*v/full; return pc<=0?'':'<span title="'+n+' '+v.toFixed(1)+' s" style="background:'+c+';width:'+pc.toFixed(2)+'%">'+(pc>9?n+' '+v.toFixed(0):'')+'</span>'; }).join('') +
+    (ct.total < full ? '<span style="background:transparent;flex:1"></span>' : '');
+  $('cnote').innerHTML = 'Bir sonraki uçağa hazır olma: <b>'+fmt(ct.total,1)+' s</b> (eşik '+fmt(D.cycle.requirement,0)+' s) → '+
+    (ct.total <= D.cycle.requirement ? '<span style="color:var(--ok)">yetişiyor</span>' : '<span style="color:var(--bad)">eşik aşıldı</span>')+
+    '. Geri sarma '+fmt(ct.retract.v,1)+' m/s, '+fmt(ct.retract.torque/1e3,1)+' kN·m.';
+
+  $('sizing').innerHTML = '<tr><th>büyüklük</th><th style="text-align:right">tepe</th><th style="text-align:right">limit</th></tr>' + SZ.map(([k,lab,u,d])=>{
+    let lim = '';
+    if (k==='motor_torque_brake_kNm' || k==='motor_torque_assist_kNm') lim = fmt(D.motor.t_max/1e3,0);
+    if (k==='brake_torque_kNm') lim = fmt(D.brake.t_max/1e3,0);
+    if (k==='cable_tension_kN') lim = fmt(L.peak_tension/1e3,0);
+    if (k==='vbus_max_V') lim = fmt(L.v_bus_max,0);
+    if (k==='motor_current_A') lim = fmt(D.motor.i_max,0);
+    const v = res.sizing[k];
+    const atLim = lim && v >= parseFloat(lim)*0.995;
+    return '<tr><td>'+lab+'</td><td class="n"'+(atLim?' style="color:var(--warn);font-weight:600"':'')+'>'+v.toFixed(d)+' '+u+'</td><td class="n" style="color:var(--fg-faint)">'+(lim?lim+' '+u:'')+'</td></tr>';
+  }).join('');
+}
+
+// ============================================================ oynatma
+let RES = null, idx = 0, playing = false, lastWall = 0;
+const SPEEDS = [0.1, 0.25, 0.5, 1]; let spdI = 1;
+function telemetry(){
+  const tr = RES.trace, i = idx;
+  const est = tr.snap[i] === 2 ? 'kesin' : tr.snap[i] === 1 ? 'geçici' : 'bekliyor';
+  const rows = [
+    ['t', fmt(tr.t[i],2)+' s'], ['travel', fmt(tr.x[i],1)+' m'], ['hız', fmt(tr.v[i],1)+' m/s'],
+    ['referans', fmt(tr.v_ref[i],1)+' m/s'], ['kestirilen', fmt(tr.v_est[i],1)+' m/s'],
+    ['yavaşlama', fmt(tr.g[i],2)+' g'], ['kanca yükü', fmt(tr.hook[i]/1e3,0)+' kN'],
+    ['yanal kuvvet', fmt(Math.abs(tr.lateral[i])/1e3,0)+' kN'], ['DC bara', fmt(tr.vbus[i],0)+' V'],
+    ['kontrolcü', tr.bsc[i] ? 'BSC' : 'AEC'], ['v₀ kestirimi', est],
+  ];
+  $('tele').innerHTML = rows.map(([k,v])=>'<div><div class="k">'+k+'</div><div class="v"'+(k==='kontrolcü'&&tr.bsc[i]?' style="color:var(--warn)"':'')+'>'+v+'</div></div>').join('');
+}
+function seek(i){
+  const n = RES.trace.t.length;
+  idx = Math.max(0, Math.min(n-1, i));
+  $('scrub').value = n > 1 ? Math.round(idx/(n-1)*1000) : 0;
+  drawDeck(RES, idx); drawShafts(RES, idx); telemetry();
+}
+function tick(now){
+  if (!playing) return;
+  const dtw = Math.min(0.1, (now-lastWall)/1000); lastWall = now;
+  const tr = RES.trace, tNow = tr.t[idx] + dtw*SPEEDS[spdI];
+  let i = idx; while (i < tr.t.length-1 && tr.t[i] < tNow) i++;
+  seek(i);
+  if (i >= tr.t.length-1){ playing = false; $('play').textContent = '↻ Baştan'; return; }
+  requestAnimationFrame(tick);
+}
+$('play').onclick = ()=>{
+  if (playing){ playing=false; $('play').textContent='▶ Oynat'; return; }
+  if (idx >= RES.trace.t.length-1) seek(0);
+  playing = true; $('play').textContent='❚❚ Durdur'; lastWall = performance.now(); requestAnimationFrame(tick);
+};
+$('spd').onclick = ()=>{ spdI = (spdI+1)%SPEEDS.length; $('spd').textContent = SPEEDS[spdI]+'×'; };
+$('scrub').oninput = e => { playing=false; $('play').textContent='▶ Oynat'; seek(Math.round(e.target.value/1000*(RES.trace.t.length-1))); };
+
+// ============================================================ kosu
+let pending = false;
+function run(autoplay){
+  const t0 = performance.now();
+  try { RES = S.simulate(D, 10); }
+  catch(err){ $('runtime').textContent = 'hata: '+err.message; return; }
+  $('runtime').textContent = RES.trace.t.length + ' nokta · ' + (performance.now()-t0).toFixed(0) + ' ms';
+  paint(RES); seek(0);
+  playing = false; $('play').textContent='▶ Oynat';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (autoplay && !reduce){ playing = true; $('play').textContent='❚❚ Durdur'; lastWall=performance.now(); requestAnimationFrame(tick); }
+  markEnvSel();
+}
+function schedule(){
+  syncControls();
+  if (pending) return; pending = true;
+  requestAnimationFrame(()=>{ pending=false; run(false); });
+}
+
+// ============================================================ tasarim calismalari
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected', x===b));
+  document.querySelectorAll('[data-pane]').forEach(p=>p.hidden = p.dataset.pane !== b.dataset.tab);
+  if (b.dataset.tab === 'rec' && REC.rows.length) drawRec();
+});
+// Uzun calismalar parca parca kosar; sayfa donmaz. Yeni bir calisma eskisini iptal eder.
+function chunked(items, fn, done, progEl, label){
+  const token = {stop:false};
+  let k = 0;
+  const step = ()=>{
+    if (token.stop) return;
+    const t0 = performance.now();
+    while (k < items.length && performance.now()-t0 < 40){ fn(items[k], k); k++; }
+    progEl.textContent = label+' '+k+'/'+items.length;
+    if (k < items.length) setTimeout(step, 0); else { progEl.textContent = 'bitti: '+items.length; done(); }
+  };
+  setTimeout(step, 0);
+  return token;
+}
+
+const ENV = {masses:[], speeds:[], cells:{}, token:null, design:null};
+for (let m=8000; m<=26000; m+=2000) ENV.masses.push(m);
+for (let v=50; v<=80; v+=2) ENV.speeds.push(v);
+function envColor(c){
+  if (!c) return '';
+  if (c.ok) return css('--ok');
+  return c.fail.includes('durmadi') || c.fail.includes('runout') ? css('--bad') : 'color-mix(in srgb, '+css('--bad')+' 70%, '+css('--warn')+')';
+}
+function envVal(c){
+  const k = $('env_metric').value, m = c.metrics;
+  if (k==='peak_hook_load') return (m.peak_hook_load/1e3).toFixed(0);
+  if (k==='peak_g') return m.peak_g.toFixed(2);
+  if (k==='track_rms') return m.track_rms.toFixed(1);
+  if (k==='v0err') return (m.v0_est - c.speed >= 0 ? '+' : '')+(m.v0_est - c.speed).toFixed(1);
+  return m.runout.toFixed(0);
+}
+function drawEnv(){
+  const G = $('env_grid');
+  const cols = ENV.speeds.length;
+  let html = '<div class="heat" style="grid-template-columns:54px repeat('+cols+',minmax(0,1fr))"><div class="h">t \\ m/s</div>'+ENV.speeds.map(v=>'<div class="h">'+v+'</div>').join('');
+  for (const m of [...ENV.masses].reverse()){
+    html += '<div class="rh">'+(m/1000)+' t</div>';
+    for (const v of ENV.speeds){
+      const c = ENV.cells[m+'_'+v];
+      html += c ? '<div class="c" data-m="'+m+'" data-v="'+v+'" style="background:'+envColor(c)+'" title="'+(m/1000)+' t, '+v+' m/s: '+(c.ok?'geçti':'kaldı — '+c.fail.join(', '))+'\nkaçış '+c.metrics.runout.toFixed(1)+' m, '+c.metrics.peak_g.toFixed(2)+' g, RMS '+c.metrics.track_rms.toFixed(2)+'">'+envVal(c)+'</div>'
+               : '<div class="c pending">·</div>';
+    }
+  }
+  G.innerHTML = html + '</div>';
+  G.querySelectorAll('.c[data-m]').forEach(el=>el.onclick=()=>{
+    if (ENV.design) D = S.mergeDesign(ENV.design, {});
+    D.ac.mass = +el.dataset.m; D.ac.entry_speed = +el.dataset.v;
+    clearPreset(); syncControls(); run(true);
+    $('deck').scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  markEnvSel();
+}
+function markEnvSel(){
+  document.querySelectorAll('#env_grid .c[data-m]').forEach(el=>el.classList.toggle('sel', +el.dataset.m===D.ac.mass && +el.dataset.v===D.ac.entry_speed));
+}
+$('env_metric').onchange = drawEnv;
+$('env_run').onclick = ()=>{
+  if (ENV.token) ENV.token.stop = true;
+  ENV.cells = {}; ENV.design = S.mergeDesign(D, {}); drawEnv(); $('env_sizing').innerHTML='';
+  const items = []; for (const m of ENV.masses) for (const v of ENV.speeds) items.push([m,v]);
+  const base = ENV.design;
+  let lastDraw = 0;
+  ENV.token = chunked(items, ([m,v])=>{
+    const d = S.mergeDesign(base, {ac:{mass:m, entry_speed:v}});
+    const r = S.simulate(d);
+    ENV.cells[m+'_'+v] = {ok:r.ok, fail:r.fail_reasons, metrics:r.metrics, sizing:r.sizing, speed:v, mass:m};
+    if (performance.now()-lastDraw > 250){ drawEnv(); lastDraw = performance.now(); }
+  }, ()=>{ drawEnv(); envSizing(); }, $('env_prog'), 'hesaplanıyor');
+};
+function envSizing(){
+  const cells = Object.values(ENV.cells);
+  const nOk = cells.filter(c=>c.ok).length;
+  const reasons = {};
+  for (const c of cells) for (const f of c.fail) reasons[f] = (reasons[f]||0)+1;
+  let html = '<p class="note" style="margin:12px 0 8px"><b>'+nOk+' / '+cells.length+'</b> nokta geçti (kaçıklık '+fmt(ENV.design.ac.offset,1)+' m).'+
+    (Object.keys(reasons).length ? ' Kalma nedenleri: '+Object.entries(reasons).map(([k,v])=>k+' '+v).join(', ')+'.' : '')+
+    ' Aşağıda zarfın tamamında her büyüklüğün en büyüğü — donanım bu değerlere göre seçilmeli.</p><table><tr><th>büyüklük</th><th style="text-align:right">en büyük</th><th>nerede</th></tr>';
+  for (const [k,lab,u,d] of SZ){
+    let best = null; for (const c of cells) if (!best || c.sizing[k] > best.sizing[k]) best = c;
+    html += '<tr><td>'+lab+'</td><td class="n">'+best.sizing[k].toFixed(d)+' '+u+'</td><td>'+(best.mass/1000)+' t, '+best.speed+' m/s</td></tr>';
+  }
+  $('env_sizing').innerHTML = html + '</table>';
+}
+
+let FLT_TOKEN = null;
+$('flt_run').onclick = ()=>{
+  if (FLT_TOKEN) FLT_TOKEN.stop = true;
+  const base = S.mergeDesign(D, {faults:{pcs_loss_time:-1, motor_fail_time:-1, twister_fail_time:-1, aec_fail_time:-1, brake_fail_side:'', weight_est_error:0}, ctrl:{twister_detect:true}});
+  const rows = [];
+  const T = $('flt_table');
+  const head = '<tr><th>arıza ('+(base.ac.mass/1000)+' t, '+base.ac.entry_speed+' m/s, '+fmt(base.ac.offset,1)+' m)</th><th>sonuç</th><th style="text-align:right">kaçış</th><th style="text-align:right">tepe g</th><th style="text-align:right">RMS</th><th style="text-align:right">fren</th><th></th></tr>';
+  const render = ()=>{ T.innerHTML = head + rows.map((r,k)=>'<tr><td>'+r.name+'</td><td class="'+(r.ok?'okc':'noc')+'">'+(r.ok?'GEÇTİ':'KALDI: '+r.fail.join(', '))+'</td><td class="n">'+r.m.runout.toFixed(1)+' m</td><td class="n">'+r.m.peak_g.toFixed(2)+'</td><td class="n">'+r.m.track_rms.toFixed(2)+'</td><td class="n">'+r.s.brake_torque_kNm.toFixed(0)+' kN·m</td><td><button class="pb" data-k="'+k+'" style="padding:2px 8px">aç</button></td></tr>').join('');
+    T.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{ D = S.mergeDesign(base, S.FAULTS[+b.dataset.k][1]); const a=activeFaultTimes(); FAULT_T=a.length?a[0]:0.3; clearPreset(); syncControls(); run(true); $('deck').scrollIntoView({behavior:'smooth', block:'center'}); }); };
+  FLT_TOKEN = chunked(S.FAULTS, ([name, patch])=>{
+    const r = S.simulate(S.mergeDesign(base, patch));
+    rows.push({name, ok:r.ok, fail:r.fail_reasons, m:r.metrics, s:r.sizing}); render();
+  }, ()=>{}, $('flt_prog'), 'koşuluyor');
+};
+
+const REC = {rows:[], token:null, design:null, interval:45};
+function drawRec(){
+  const rows = REC.rows; if (!rows.length) return;
+  const xs = rows.map(r=>r.i);
+  const tmaxC = REC.design.twister.t_max;
+  chart($('rec_chart'), {x:xs, xmin:0, xmax:Math.max(...xs)+1, xLabel:'uçak #',
+    lines:[{y:REC.design.cycle.requirement, color:css('--warn')},{y:tmaxC, color:css('--brake')}],
+    series:[{data:rows.map(r=>r.cycle), color:css('--accent'), dots:true, w:1.4},
+            {data:rows.map(r=>r.temp_peak), color:css('--twister'), w:1.6}]});
+}
+$('rec_run').onclick = ()=>{
+  if (REC.token) REC.token.stop = true;
+  const n = +$('rec_n').value, interval = +$('rec_int').value;
+  REC.design = S.mergeDesign(D, {}); REC.interval = interval; REC.rows = [];
+  const gen = S.recoverySteps(REC.design, n, interval);
+  const items = Array.from({length:n}, (_,i)=>i);
+  REC.token = chunked(items, ()=>{ REC.rows.push(gen.next().value); drawRec(); }, ()=>{
+    const s = S.recoverySummary(REC.design, REC.rows, interval);
+    const bad = REC.rows.filter(r=>!r.ok);
+    $('rec_note').innerHTML = '<b>'+(s.all_ok?'Hepsi geçti':bad.length+' yakalama kaldı ('+bad.map(r=>'#'+r.i).join(', ')+')')+'.</b> '+
+      'Çevrim süresi en çok <b>'+fmt(s.max_cycle,1)+' s</b>, ortalama '+fmt(s.mean_cycle,1)+' s (eşik '+fmt(s.cycle_req,0)+' s) → '+(s.cycle_ok?'<span style="color:var(--ok)">eşik içinde</span>':'<span style="color:var(--bad)">eşik aşıldı</span>')+
+      '; '+interval+' s aralığa '+(s.rate_ok?'yetişiyor':'<span style="color:var(--bad)">yetişmiyor</span>')+'. Su sıcaklığı en çok <b>'+fmt(s.temp_max,1)+' °C</b> (sınır '+fmt(REC.design.twister.t_max,0)+' °C). '+
+      'Uçak dizisi yedi genel sınıfın tekrarı (12–24 t, 56–65 m/s, ±2 m); sıcaklık türbin k katsayısını değiştirdiği için sonraki yakalamaların dinamiği de değişiyor.';
+  }, $('rec_prog'), 'iniş');
+};
+
+// ============================================================ basla
+buildAside();
+syncControls();
+let rT; window.addEventListener('resize', ()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(RES){ paint(RES); seek(idx); drawRec(); } }, 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(RES){ paint(RES); seek(idx); drawEnv(); drawRec(); } });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(RES){ paint(RES); seek(idx); } });
+drawEnv();
+run(true);
+})();
+</script>

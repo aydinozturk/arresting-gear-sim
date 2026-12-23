@@ -2,7 +2,7 @@
 
 *Türkçe · [English](README.en.md)*
 
-**[▶ Canlı simülasyonu aç](https://aag.aydinozturk.com)**
+**[▶ Tasarım tezgâhını aç](https://aag.aydinozturk.com)** · [gerçek zamanlı yazılım tezgâhı (v1)](https://aag.aydinozturk.com/simulator.html)
 
 Bir uçak gemisi **yakalama sisteminin** (arresting gear) kapalı çevrim simülasyonu.
 Amaç bir fizik sorusunu değil, bir yazılım sorusunu yanıtlamak:
@@ -22,7 +22,7 @@ Saf Python standart kütüphanesi. **Bağımlılık yok, derleme adımı yok.**
 > mimarinin *göreli duyarlılıkları* olarak okuyun, gerçek bir sistemin doğrulaması olarak
 > değil.
 
-![Tezgâhın nominal arrest sırasındaki görünümü](docs/img/bench-nominal.jpg)
+![Tasarım tezgâhı: iki pandant kolu, iki milin tork dağılımı, kabul ölçütleri](docs/img/tasarim-tezgah.jpg)
 
 ---
 
@@ -44,16 +44,18 @@ python3 run_scenarios.py     # on adlandırılmış arıza senaryosu yan yana
 python3 sweeps/sweep_timing.py   # bütün zamanlama/ağ/güç taramaları (~15 dk)
 ```
 
-Etkileşimli tezgâh tarayıcıda çalışıyor: **[aag.aydinozturk.com](https://aag.aydinozturk.com)**. Çevrimdışı kullanmak için
-[`ui/simulator.html`](ui/simulator.html) dosyasını indirmeniz yeterli — tek dosya, kurulum
-gerektirmez.
+İki tezgâh da tarayıcıda çalışıyor: **[aag.aydinozturk.com](https://aag.aydinozturk.com)** tasarım tezgâhı (v2),
+[`/simulator.html`](https://aag.aydinozturk.com/simulator.html) gerçek zamanlı yazılım tezgâhı (v1). Çevrimdışı kullanmak için
+[`ui/tasarim.html`](ui/tasarim.html) ya da [`ui/simulator.html`](ui/simulator.html) dosyasını indirmeniz yeterli — tek dosya,
+kurulum gerektirmez.
 
 ### Tasarım simülatörü (`aagsim/`)
 
 Kendi yakalama sisteminizi boyutlandırmak için ikinci bir paket: iki ayrı mil, su türbini
 plakası, mekanik fren + yedek kontrolcü (BSC), enkoderden hız/kaçıklık kestirimi,
 angajman desteği, geri sarma ve çevrim süresi. Tasarım bir JSON dosyası; zarf, arıza
-matrisi ve ardışık iniş tek komut. Ayrıntılar: [`docs/tasarim-simulatoru.md`](docs/tasarim-simulatoru.md).
+matrisi ve ardışık iniş tek komut. Aynı model tarayıcıda da çalışıyor (aşağıda
+[Etkileşimli tezgâhlar](#etkileşimli-tezgâhlar)). Ayrıntılar: [`docs/tasarim-simulatoru.md`](docs/tasarim-simulatoru.md).
 
 ```bash
 python3 -m aagsim arrest --mass 12000 --speed 64 --offset 3
@@ -179,7 +181,31 @@ yüksek tahmin kırmıyor.
 
 ---
 
-## Etkileşimli tezgâh
+## Etkileşimli tezgâhlar
+
+### Tasarım tezgâhı (v2) — [`ui/tasarim.html`](ui/tasarim.html)
+
+İki milli `aagsim` modelinin tarayıcıdaki hali. Yukarıdan güverte görünümünde iki pandant kolu
+ayrı ayrı (kalınlık = o tarafın halat gerilimi), uçak merkez hattından kaçık angajman
+yapabiliyor ve yanal kuvvet ok olarak çiziliyor. İskele ve sancak milinin anlık tork dağılımı
+(su türbini / motor / fren), kestirilen hız ve kaçıklık, kabul ölçütleri, olay şeridi (arızalar,
+BSC'nin devraldığı aralık, frenin devrede olduğu aralık, v₀ kestirim anları), altı grafik,
+enerji paylaşımı, çevrim süresi ve boyutlandırma tablosu var.
+
+Sayfanın altında üç tasarım çalışması tarayıcıda koşuyor: **zarf** (ağırlık × temas hızı,
+160 yakalama, ısı haritası ve zarf boyunca boyutlandırma maksimumları; hücreye tıklayınca o
+yakalama açılıyor), **arıza matrisi** (dokuz arıza) ve **ardışık iniş** (çevrim süresi ve su
+sıcaklığı). Tasarım JSON olarak indirilip yüklenebiliyor; dosya biçimi Python'la ortak, yani
+tarayıcıda ayarladığınız tasarımı `python3 -m aagsim envelope --design tasarim.json` ile koşabilirsiniz.
+
+Motor ([`ui/aagsim.js`](ui/aagsim.js)) Python paketinin satır satır portu.
+`python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs` 21 durumu ve bir ardışık iniş
+dizisini iki dilde koşup 1215 sayıyı karşılaştırıyor; şu an fark yok (göreli tolerans 10⁻⁶).
+Yayın akışı bu doğrulamayı her yayından önce yapıyor, fark çıkarsa site güncellenmiyor.
+
+### Gerçek zamanlı yazılım tezgâhı (v1) — [`ui/simulator.html`](ui/simulator.html)
+
+![v1 tezgâhının nominal arrest sırasındaki görünümü](docs/img/bench-nominal.jpg)
 
 [`ui/simulator.html`](ui/simulator.html) tek başına çalışan bir HTML dosyası: yukarıdan
 güverte görünümü (halat ve uçak canlandırılmış), canlı telemetri, kabul ölçütleri, gerçek
@@ -224,6 +250,7 @@ kapıda tutuyor:
 | [`out/`](out) | üretilen sonuçlar — dökümandaki her tablo bu dosyalardan geliyor |
 | [`aagsim/`](aagsim) | **tasarım simülatörü**: iki mil, fren/BSC, kestirim, çevrim süresi — bkz. [`docs/tasarim-simulatoru.md`](docs/tasarim-simulatoru.md) |
 | [`designs/`](designs) | tasarım JSON dosyaları (`aagsim`) |
+| [`ui/aagsim.js`](ui/aagsim.js), [`ui/tasarim-app.html`](ui/tasarim-app.html) | tasarım tezgâhının motoru ve arayüzü; `ui/build.py` ikisini `ui/tasarim.html`'de birleştiriyor |
 
 ## Simülasyonun cevaplayamadıkları
 

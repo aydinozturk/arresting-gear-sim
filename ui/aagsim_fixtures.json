@@ -1,0 +1,1900 @@
+{
+ "default_design": {
+  "ac": {
+   "mass": 22000.0,
+   "entry_speed": 65.0,
+   "offset": 0.0,
+   "thrust": 100000.0,
+   "thrust_cut_time": -1.0,
+   "idle_thrust": 10000.0,
+   "roll_resist": 6000.0
+  },
+  "deck": {
+   "half_span": 15.0
+  },
+  "cable": {
+   "k_cable": 800000.0,
+   "c_cable": 20000.0,
+   "k_shock": 600000.0,
+   "c_shock_ref": 120000.0,
+   "w_ref": 18000.0,
+   "shock_exp": 1.0,
+   "shock_k_exp": 1.0,
+   "scheduling": "scheduled"
+  },
+  "shaft": {
+   "radius": 0.55,
+   "inertia": 600.0,
+   "friction": 240.0
+  },
+  "twister": {
+   "k_max": 23.6,
+   "plate_min": 0.25,
+   "plate_rate": 0.1,
+   "water_mass": 1500.0,
+   "cp": 4186.0,
+   "t_ambient": 30.0,
+   "t_max": 90.0,
+   "k_temp_coeff": -0.002,
+   "cooling_tau": 600.0
+  },
+  "motor": {
+   "kt": 60.0,
+   "r_ph": 0.008,
+   "l_ph": 0.0008,
+   "i_max": 3750.0,
+   "t_max": 220000.0,
+   "ripple_amp": 0.0,
+   "ripple_elec_mult": 2.0,
+   "pole_pairs": 4
+  },
+  "brake": {
+   "t_max": 250000.0,
+   "tau": 0.06,
+   "w_smooth": 0.5
+  },
+  "pcs": {
+   "shared": true,
+   "v_nom": 6500.0,
+   "v_max": 7500.0,
+   "v_chop": 7000.0,
+   "r_chop": 0.05,
+   "c_bank": 1.5
+  },
+  "sched": {
+   "weight_edges": [
+    14000.0,
+    18000.0,
+    22000.0
+   ],
+   "speed_edges": [
+    56.0,
+    64.0,
+    72.0
+   ],
+   "runout_by_speed": [
+    66.0,
+    82.0,
+    97.0,
+    101.0
+   ],
+   "kp": [
+    [
+     6000.0,
+     7500.0,
+     9000.0,
+     10500.0
+    ],
+    [
+     10000.0,
+     11500.0,
+     13000.0,
+     14500.0
+    ],
+    [
+     14000.0,
+     15500.0,
+     17000.0,
+     18500.0
+    ],
+    [
+     18000.0,
+     19500.0,
+     21000.0,
+     22500.0
+    ]
+   ],
+   "ki": [
+    [
+     9000.0,
+     11000.0,
+     13000.0,
+     15000.0
+    ],
+    [
+     15000.0,
+     17000.0,
+     19000.0,
+     21000.0
+    ],
+    [
+     21000.0,
+     23000.0,
+     25000.0,
+     27000.0
+    ],
+    [
+     27000.0,
+     29000.0,
+     31000.0,
+     33000.0
+    ]
+   ],
+   "plate_by_weight": [
+    0.4,
+    0.6,
+    1.0,
+    1.0
+   ],
+   "assist_by_weight": [
+    0.9,
+    0.7,
+    0.5,
+    0.0
+   ]
+  },
+  "ctrl": {
+   "base_dt": 0.0002,
+   "inner_mode": "bandwidth",
+   "inner_bandwidth": 400.0,
+   "overrun_policy": "skip",
+   "estimator": "encoder",
+   "encoder_counts": 0,
+   "x_engage": 6.0,
+   "x_ramp": 28.0,
+   "s_offset_snap": 1.5,
+   "x_snap": 18.0,
+   "snap_window": 60,
+   "xdot_tau": 0.01,
+   "integ_clamp": 2.0,
+   "decel_cap": 1.3,
+   "stretch_comp": true,
+   "dsdx_floor": 0.15,
+   "wdot_tau": 0.004,
+   "assist_until": 28.0,
+   "lateral": "equal",
+   "brake_routing": true,
+   "thrust_assumed": 100000.0,
+   "fault_detect_delay": 0.02,
+   "twister_detect": true,
+   "bsc_takeover_delay": 0.02,
+   "seed": 20261223,
+   "tasks": {
+    "supervisor": {
+     "name": "supervisor",
+     "period": 0.01,
+     "exec_mean": 0.00012,
+     "exec_jitter": 2e-05,
+     "overrun_prob": 0.0,
+     "overrun_factor": 3.0
+    },
+    "trajectory": {
+     "name": "trajectory",
+     "period": 0.002,
+     "exec_mean": 8e-05,
+     "exec_jitter": 1.5e-05,
+     "overrun_prob": 0.0,
+     "overrun_factor": 3.0
+    },
+    "aec": {
+     "name": "aec",
+     "period": 0.001,
+     "exec_mean": 0.00015,
+     "exec_jitter": 3e-05,
+     "overrun_prob": 0.0,
+     "overrun_factor": 3.0
+    },
+    "bsc": {
+     "name": "bsc",
+     "period": 0.001,
+     "exec_mean": 0.0001,
+     "exec_jitter": 2e-05,
+     "overrun_prob": 0.0,
+     "overrun_factor": 3.0
+    },
+    "inner": {
+     "name": "inner",
+     "period": 0.0001,
+     "exec_mean": 2.5e-05,
+     "exec_jitter": 5e-06,
+     "overrun_prob": 0.0,
+     "overrun_factor": 3.0
+    }
+   },
+   "links": {
+    "inverter": {
+     "name": "inverter",
+     "latency": 0.0,
+     "jitter": 0.0,
+     "dropout": 0.0
+    },
+    "brake": {
+     "name": "brake",
+     "latency": 0.0,
+     "jitter": 0.0,
+     "dropout": 0.0
+    }
+   }
+  },
+  "faults": {
+   "pcs_loss_time": -1.0,
+   "motor_fail_time": -1.0,
+   "motor_fail_side": "port",
+   "twister_fail_time": -1.0,
+   "twister_fail_side": "port",
+   "twister_fail_frac": 0.05,
+   "aec_fail_time": -1.0,
+   "brake_fail_side": "",
+   "weight_est_error": 0.0
+  },
+  "limits": {
+   "peak_g": 4.5,
+   "peak_hook_load": 1100000.0,
+   "max_runout": 103.0,
+   "track_rms": 3.0,
+   "v_bus_max": 7500.0,
+   "peak_tension": 1000000.0
+  },
+  "cycle": {
+   "hook_release": 6.0,
+   "retract_speed": 6.0,
+   "retract_accel": 3.0,
+   "retract_tension": 5000.0,
+   "retract_plate": 0.25,
+   "ready_checks": 3.0,
+   "comm_fault_prob": 0.0,
+   "comm_retry": 8.0,
+   "requirement": 35.0
+  },
+  "t_max": 8.0,
+  "twister_temp": -1.0
+ },
+ "cases": [
+  {
+   "name": "nominal",
+   "patch": {},
+   "metrics": {
+    "stopped": true,
+    "runout": 97.62549250412698,
+    "t_stop": 2.702799999999735,
+    "peak_hook_load": 751391.6335165657,
+    "peak_g": 3.0460181332432845,
+    "peak_tension": 406899.2871110053,
+    "peak_lateral": 0.0,
+    "track_rms": 2.134719895046548,
+    "vbus_max": 7080.887528326968,
+    "vbus_min": 5850.075614249589,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6971534967915224
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999255,
+    "motor_power_regen_MW": 7.431942728436183,
+    "motor_power_motoring_MW": 11.64269517298464,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 16.760336388065873,
+    "brake_energy_MJ": 0.044106218227135806,
+    "twister_torque_kNm": 202.64198492234217,
+    "twister_energy_MJ": 19.475672684545486,
+    "shaft_speed_rpm": 884.8712726251707,
+    "chopper_power_MW": 11.455109810552454,
+    "chopper_energy_MJ": 5.448485854516859,
+    "cable_tension_kN": 406.89928711100526,
+    "vbus_max_V": 7080.887528326968,
+    "payout_m": 83.77113336736272
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 38951345.369090974,
+    "E_mot": 10859725.101389403,
+    "E_brake": 88212.4364542716,
+    "E_fric": 5121125.283486025,
+    "E_damp": 265817.61956754903,
+    "E_roll": 585752.9555992273,
+    "E_chop": 5448485.854516859,
+    "E_thrust": 9762549.250412628,
+    "balance_err": -2.393168169301707e-10,
+    "elec_balance_err": -1.9530995480111044e-05
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 29.164655561226855,
+   "cycle_parts": {
+    "arrest": 2.702799999999735,
+    "release": 7.5,
+    "retract": 15.96185556122712,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "12 t / 56 m/s / +3 m",
+   "patch": {
+    "ac": {
+     "mass": 12000,
+     "entry_speed": 56,
+     "offset": 3.0
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 83.38859027766388,
+    "t_stop": 2.675799999999738,
+    "peak_hook_load": 405033.74899546517,
+    "peak_g": 2.642148734246221,
+    "peak_tension": 262488.05599074275,
+    "peak_lateral": 115769.96683839042,
+    "track_rms": 2.6898448053729602,
+    "vbus_max": 7060.654609873783,
+    "vbus_min": 6302.017609394472,
+    "v0_est": 56.070792394299154,
+    "y0_est": 3.33844913901694,
+    "speed_bin": 1,
+    "weight_bin": 0,
+    "plate": 0.4,
+    "assist": 0.9,
+    "runout_target": 82.0,
+    "bsc_active": false,
+    "twister_share": 0.34518089820349546
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 133.44778783210285,
+    "motor_torque_assist_kNm": 219.99999999999997,
+    "motor_power_regen_MW": 4.398053149640285,
+    "motor_power_motoring_MW": 9.881704870041329,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 0.0,
+    "brake_energy_MJ": 0.0,
+    "twister_torque_kNm": 65.82254141113242,
+    "twister_energy_MJ": 5.206665327190321,
+    "shaft_speed_rpm": 797.3935310625143,
+    "chopper_power_MW": 8.565225016308386,
+    "chopper_energy_MJ": 8.195201366809318,
+    "cable_tension_kN": 262.48805599074274,
+    "vbus_max_V": 7060.654609873783,
+    "payout_m": 72.24759336916455
+   },
+   "energy": {
+    "ke0": 18816000.0,
+    "E_wt": 9322948.456453841,
+    "E_mot": 13439227.674990129,
+    "E_brake": 0.0,
+    "E_fric": 3609878.446432617,
+    "E_damp": 136490.97926789545,
+    "E_roll": 500331.5417199426,
+    "E_chop": 8195201.366809318,
+    "E_thrust": 8338859.027766415,
+    "balance_err": -2.863100210369444e-10,
+    "elec_balance_err": -3.973524874851557e-06
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 25.717065561527164,
+   "cycle_parts": {
+    "arrest": 2.675799999999738,
+    "release": 6.0,
+    "retract": 14.041265561527425,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "24 t / 72 m/s / -3 m",
+   "patch": {
+    "ac": {
+     "mass": 24000,
+     "entry_speed": 72,
+     "offset": -3.0
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 101.75298599753127,
+    "t_stop": 2.5435999999997527,
+    "peak_hook_load": 940902.2371774022,
+    "peak_g": 3.5971043033358914,
+    "peak_tension": 820041.0647048829,
+    "peak_lateral": 185503.35734180268,
+    "track_rms": 2.6196136943691175,
+    "vbus_max": 7103.470613280647,
+    "vbus_min": 5572.205554864353,
+    "v0_est": 72.18976349165348,
+    "y0_est": -3.0101621660854287,
+    "speed_bin": 3,
+    "weight_bin": 3,
+    "plate": 1.0,
+    "assist": 0.0,
+    "runout_target": 101.0,
+    "bsc_active": false,
+    "twister_share": 0.7105083959802065
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999997,
+    "motor_power_regen_MW": 10.78787667995933,
+    "motor_power_motoring_MW": 15.871561039505842,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 75.78996215146232,
+    "brake_energy_MJ": 0.7036452899410657,
+    "twister_torque_kNm": 280.4270695889055,
+    "twister_energy_MJ": 28.03943978436614,
+    "shaft_speed_rpm": 1040.9391610726661,
+    "chopper_power_MW": 14.70000921554402,
+    "chopper_energy_MJ": 6.829336656683993,
+    "cable_tension_kN": 820.041064704883,
+    "vbus_max_V": 7103.470613280647,
+    "payout_m": 90.45813857090023
+   },
+   "energy": {
+    "ke0": 62208000.0,
+    "E_wt": 51036415.82708691,
+    "E_mot": 12070545.168163013,
+    "E_brake": 1404171.7894506059,
+    "E_fric": 5997913.753821945,
+    "E_damp": 711276.8341935547,
+    "E_roll": 610517.9175939243,
+    "E_chop": 6829336.656683993,
+    "E_thrust": 10175298.599753106,
+    "balance_err": -7.769216039819727e-10,
+    "elec_balance_err": -0.003613293507585837
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 30.119956428483125,
+   "cycle_parts": {
+    "arrest": 2.5435999999997527,
+    "release": 7.5,
+    "retract": 17.076356428483372,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "8 t / 76 m/s",
+   "patch": {
+    "ac": {
+     "mass": 8000,
+     "entry_speed": 76
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 104.17268735668343,
+    "t_stop": 2.5003999999997575,
+    "peak_hook_load": 396297.6715074565,
+    "peak_g": 3.8519071292999048,
+    "peak_tension": 364235.6084910832,
+    "peak_lateral": 0.0,
+    "track_rms": 5.39619923003814,
+    "vbus_max": 6729.228145482649,
+    "vbus_min": 5408.347517727639,
+    "v0_est": 78.20664090479733,
+    "y0_est": 0.0,
+    "speed_bin": 3,
+    "weight_bin": 0,
+    "plate": 0.4,
+    "assist": 0.9,
+    "runout_target": 101.0,
+    "bsc_active": false,
+    "twister_share": 0.7192877473419965
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 132.97942957639245,
+    "motor_torque_assist_kNm": 219.99999999999997,
+    "motor_power_regen_MW": 6.098484034545515,
+    "motor_power_motoring_MW": 22.330464308434475,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 0.0,
+    "brake_energy_MJ": 0.0,
+    "twister_torque_kNm": 114.72637571681,
+    "twister_energy_MJ": 11.99676656286508,
+    "shaft_speed_rpm": 1052.7300547901748,
+    "chopper_power_MW": 0.0,
+    "chopper_energy_MJ": 0.0,
+    "cable_tension_kN": 364.2356084910832,
+    "vbus_max_V": 6729.228145482649,
+    "payout_m": 90.2470844779717
+   },
+   "energy": {
+    "ke0": 23104000.0,
+    "E_wt": 23993533.12573016,
+    "E_mot": 1762898.7259083088,
+    "E_brake": 0.0,
+    "E_fric": 6583885.407703379,
+    "E_damp": 391996.5978427184,
+    "E_roll": 625036.1246469219,
+    "E_chop": 0.0,
+    "E_thrust": 10417268.735668447,
+    "balance_err": -1.4428808444135737e-10,
+    "elec_balance_err": -0.02768281194091081
+   },
+   "events": [],
+   "fail": [
+    "runout",
+    "RMS"
+   ],
+   "cycle": 28.54158074632837,
+   "cycle_parts": {
+    "arrest": 2.5003999999997575,
+    "release": 6.0,
+    "retract": 17.041180746328614,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "PCS kaybi 0.3 s",
+   "patch": {
+    "faults": {
+     "pcs_loss_time": 0.3
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 99.3214955391012,
+    "t_stop": 2.778999999999727,
+    "peak_hook_load": 758875.3640043789,
+    "peak_g": 3.0806939301472474,
+    "peak_tension": 414741.6124474099,
+    "peak_lateral": 0.0,
+    "track_rms": 4.215482413909733,
+    "vbus_max": 6500.0,
+    "vbus_min": 6268.185204527759,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6764540786780917
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 0.0,
+    "motor_torque_assist_kNm": 219.99999999999255,
+    "motor_power_regen_MW": 0.0,
+    "motor_power_motoring_MW": 11.64269517298464,
+    "motor_current_A": 3666.6666666665424,
+    "brake_torque_kNm": 236.50680409946733,
+    "brake_energy_MJ": 7.169103671923959,
+    "twister_torque_kNm": 197.09601114896358,
+    "twister_energy_MJ": 18.970751262608736,
+    "shaft_speed_rpm": 872.6785434025044,
+    "chopper_power_MW": 0.0,
+    "chopper_energy_MJ": 0.0,
+    "cable_tension_kN": 414.74161244740986,
+    "vbus_max_V": 6500.0,
+    "payout_m": 85.44779477979445
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 37941502.52521747,
+    "E_mot": -2202848.2269668602,
+    "E_brake": 14338207.343847917,
+    "E_fric": 5118049.755864147,
+    "E_damp": 297967.0155203688,
+    "E_roll": 595928.9736521329,
+    "E_chop": 0.0,
+    "E_thrust": 9932149.553910125,
+    "balance_err": -0.0009745473760957998,
+    "elec_balance_err": 7.222945372253905e-05
+   },
+   "events": [
+    [
+     0.3001999999999996,
+     "PCS_KAYBI"
+    ]
+   ],
+   "fail": [
+    "RMS"
+   ],
+   "cycle": 29.520299129965466,
+   "cycle_parts": {
+    "arrest": 2.778999999999727,
+    "release": 7.5,
+    "retract": 16.24129912996574,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "sancak motoru 0.3 s",
+   "patch": {
+    "faults": {
+     "motor_fail_time": 0.3,
+     "motor_fail_side": "stbd"
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 98.13006499097321,
+    "t_stop": 2.721999999999733,
+    "peak_hook_load": 760481.1050439238,
+    "peak_g": 3.088134116596811,
+    "peak_tension": 425864.2419126373,
+    "peak_lateral": 68777.77346651716,
+    "track_rms": 2.8516644283538333,
+    "vbus_max": 6856.325238453892,
+    "vbus_min": 6003.296420870106,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6904837214062834
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999255,
+    "motor_power_regen_MW": 7.8041864357399255,
+    "motor_power_motoring_MW": 11.64269517298464,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 236.57357438154224,
+    "brake_energy_MJ": 7.579433712705818,
+    "twister_torque_kNm": 206.1678635666295,
+    "twister_energy_MJ": 19.318822394869425,
+    "shaft_speed_rpm": 892.5362540475196,
+    "chopper_power_MW": 0.0,
+    "chopper_energy_MJ": 0.0,
+    "cable_tension_kN": 425.86424191263734,
+    "vbus_max_V": 6856.325238453892,
+    "payout_m": 84.26988292091728
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 38629597.60454037,
+    "E_mot": 3698796.9306185143,
+    "E_brake": 7625162.418928346,
+    "E_fric": 5121145.003550866,
+    "E_damp": 282221.2295648695,
+    "E_roll": 588780.392694408,
+    "E_chop": 0.0,
+    "E_thrust": 9813006.49909735,
+    "balance_err": -0.0004872738283133558,
+    "elec_balance_err": 2.6675980102256815e-05
+   },
+   "events": [
+    [
+     0.3001999999999996,
+     "MOTOR_ARIZASI_stbd"
+    ]
+   ],
+   "fail": [],
+   "cycle": 29.26698048681928,
+   "cycle_parts": {
+    "arrest": 2.721999999999733,
+    "release": 7.5,
+    "retract": 16.044980486819547,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "iskele turbini 0.3 s",
+   "patch": {
+    "faults": {
+     "twister_fail_time": 0.3
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 97.57424291119523,
+    "t_stop": 2.6991999999997356,
+    "peak_hook_load": 749532.1170399962,
+    "peak_g": 3.0374020806227233,
+    "peak_tension": 406899.2871110053,
+    "peak_lateral": 90264.29324769485,
+    "track_rms": 2.0190785065285497,
+    "vbus_max": 7125.175884351885,
+    "vbus_min": 6214.709766671328,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.39781289103644946
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999255,
+    "motor_power_regen_MW": 17.29531258759609,
+    "motor_power_motoring_MW": 20.02794983157858,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 17.540223229143034,
+    "brake_energy_MJ": 0.11049602236786138,
+    "twister_torque_kNm": 210.22610699646495,
+    "twister_energy_MJ": 19.554985425926958,
+    "shaft_speed_rpm": 951.6056846571411,
+    "chopper_power_MW": 17.838003849729375,
+    "chopper_energy_MJ": 21.983213244836815,
+    "cable_tension_kN": 406.89928711100526,
+    "vbus_max_V": 7125.175884351885,
+    "payout_m": 83.72047852240655
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 22224156.982833415,
+    "E_mot": 27484727.305320807,
+    "E_brake": 153107.9568245778,
+    "E_fric": 5128109.7020616215,
+    "E_damp": 290306.82884538337,
+    "E_roll": 585445.4575737515,
+    "E_chop": 21983213.244836815,
+    "E_thrust": 9757424.291119576,
+    "balance_err": -5.343628545292223e-10,
+    "elec_balance_err": -1.4652322247472099e-05
+   },
+   "events": [
+    [
+     0.3001999999999996,
+     "TURBIN_ARIZASI_port"
+    ]
+   ],
+   "fail": [],
+   "cycle": 29.152613087067493,
+   "cycle_parts": {
+    "arrest": 2.6991999999997356,
+    "release": 7.5,
+    "retract": 15.953413087067759,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "turbin taninmaz",
+   "patch": {
+    "faults": {
+     "twister_fail_time": 0.3
+    },
+    "ctrl": {
+     "twister_detect": false
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 141.32295624066919,
+    "t_stop": 4.414600000000467,
+    "peak_hook_load": 627066.3810623726,
+    "peak_g": 2.469958210834828,
+    "peak_tension": 585633.5451947775,
+    "peak_lateral": 262511.8618574064,
+    "track_rms": 22.19282167616589,
+    "vbus_max": 6500.0,
+    "vbus_min": 1166.5128265126618,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.09990700914934186
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999997,
+    "motor_power_regen_MW": 9.05867557238734,
+    "motor_power_motoring_MW": 75.10953860674739,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 14.668276979983132,
+    "brake_energy_MJ": 0.080824486686982,
+    "twister_torque_kNm": 218.11882444718452,
+    "twister_energy_MJ": 132.23059009663316,
+    "shaft_speed_rpm": 3260.1966388951087,
+    "chopper_power_MW": 0.0,
+    "chopper_energy_MJ": 0.0,
+    "cable_tension_kN": 585.6335451947775,
+    "vbus_max_V": 6500.0,
+    "payout_m": 127.11677578879312
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 160484492.115481,
+    "E_mot": -224598043.60279652,
+    "E_brake": 80824.486686982,
+    "E_fric": 88203605.27187978,
+    "E_damp": 1581319853.1382997,
+    "E_roll": 847937.7381501714,
+    "E_chop": 0.0,
+    "E_thrust": 14132295.624066964,
+    "balance_err": -34.01631523486275,
+    "elec_balance_err": -4.187242863569087
+   },
+   "events": [
+    [
+     0.3001999999999996,
+     "TURBIN_ARIZASI_port"
+    ]
+   ],
+   "fail": [
+    "runout",
+    "RMS"
+   ],
+   "cycle": 38.100729298132656,
+   "cycle_parts": {
+    "arrest": 4.414600000000467,
+    "release": 7.5,
+    "retract": 23.186129298132187,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "AEC cokmesi 0.5 s",
+   "patch": {
+    "faults": {
+     "aec_fail_time": 0.5
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 97.61392463553518,
+    "t_stop": 2.704599999999735,
+    "peak_hook_load": 749893.9962739459,
+    "peak_g": 3.039078844750004,
+    "peak_tension": 406899.2871110053,
+    "peak_lateral": 0.0,
+    "track_rms": 2.1130607788370734,
+    "vbus_max": 7081.024831845723,
+    "vbus_min": 5859.275534415267,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": true,
+    "twister_share": 0.6960899092332709
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999255,
+    "motor_power_regen_MW": 7.389819225214051,
+    "motor_power_motoring_MW": 11.64269517298464,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 16.760601617543916,
+    "brake_energy_MJ": 0.04337166554534402,
+    "twister_torque_kNm": 202.67857898564677,
+    "twister_energy_MJ": 19.44561130884981,
+    "shaft_speed_rpm": 884.9511661714921,
+    "chopper_power_MW": 11.474776925913828,
+    "chopper_energy_MJ": 5.514640134064285,
+    "cable_tension_kN": 406.89928711100526,
+    "vbus_max_V": 7081.024831845723,
+    "payout_m": 83.75969968945806
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 38891222.617699616,
+    "E_mot": 10925223.135841997,
+    "E_brake": 86743.33109068804,
+    "E_fric": 5116459.0568138175,
+    "E_damp": 265644.3180320788,
+    "E_roll": 585683.5478274132,
+    "E_chop": 5514640.134064285,
+    "E_thrust": 9761392.46355352,
+    "balance_err": -2.3932932140110257e-10,
+    "elec_balance_err": -1.940310003240946e-05
+   },
+   "events": [
+    [
+     0.5001999999999776,
+     "AEC_COKTU"
+    ],
+    [
+     0.5299999999999743,
+     "BSC_DEVRALDI"
+    ]
+   ],
+   "fail": [],
+   "cycle": 29.164549948242744,
+   "cycle_parts": {
+    "arrest": 2.704599999999735,
+    "release": 7.5,
+    "retract": 15.95994994824301,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "fren yok + PCS",
+   "patch": {
+    "faults": {
+     "brake_fail_side": "port",
+     "pcs_loss_time": 0.3
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 113.77986107851684,
+    "t_stop": 3.773999999999617,
+    "peak_hook_load": 729332.3496214063,
+    "peak_g": 2.9438066426717002,
+    "peak_tension": 421178.6687849178,
+    "peak_lateral": 55769.125704678976,
+    "track_rms": 9.247102573073086,
+    "vbus_max": 6500.0,
+    "vbus_min": 6268.185204527759,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6967291034220863
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 0.0,
+    "motor_torque_assist_kNm": 219.99999999999255,
+    "motor_power_regen_MW": 0.0,
+    "motor_power_motoring_MW": 11.64269517298464,
+    "motor_current_A": 3666.6666666665424,
+    "brake_torque_kNm": 236.40232593874276,
+    "brake_energy_MJ": 12.986324800233941,
+    "twister_torque_kNm": 197.09601114896358,
+    "twister_energy_MJ": 20.337619213012204,
+    "shaft_speed_rpm": 872.6785434025044,
+    "chopper_power_MW": 0.0,
+    "chopper_energy_MJ": 0.0,
+    "cable_tension_kN": 421.1786687849178,
+    "vbus_max_V": 6500.0,
+    "payout_m": 99.76435329424635
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 40252112.57695592,
+    "E_mot": -2202848.2269668602,
+    "E_brake": 12986324.800233942,
+    "E_fric": 5633546.412920443,
+    "E_damp": 421159.5571716756,
+    "E_roll": 682679.1666090448,
+    "E_chop": 0.0,
+    "E_thrust": 11377986.107851654,
+    "balance_err": -0.0033869658447049393,
+    "elec_balance_err": 7.222945372253905e-05
+   },
+   "events": [
+    [
+     0.3001999999999996,
+     "PCS_KAYBI"
+    ]
+   ],
+   "fail": [
+    "runout",
+    "RMS"
+   ],
+   "cycle": 32.90139221570735,
+   "cycle_parts": {
+    "arrest": 3.773999999999617,
+    "release": 7.5,
+    "retract": 18.627392215707726,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "agirlik -4000 kg",
+   "patch": {
+    "faults": {
+     "weight_est_error": -4000.0
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 100.93586987116676,
+    "t_stop": 2.8477999999997192,
+    "peak_hook_load": 685068.5387848631,
+    "peak_g": 2.7387106791996247,
+    "peak_tension": 349058.0118474301,
+    "peak_lateral": 0.0,
+    "track_rms": 4.693065248966473,
+    "vbus_max": 7126.662660443644,
+    "vbus_min": 6194.30267945743,
+    "v0_est": 65.30486763259174,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 1,
+    "plate": 0.6,
+    "assist": 0.7,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.44335354214829287
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 201.2063899300722,
+    "motor_torque_assist_kNm": 219.99999999999997,
+    "motor_power_regen_MW": 9.315372383754347,
+    "motor_power_motoring_MW": 10.23467903455595,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 0.0,
+    "brake_energy_MJ": 0.0,
+    "twister_torque_kNm": 128.0862516610555,
+    "twister_energy_MJ": 12.473645130179825,
+    "shaft_speed_rpm": 908.2199002909143,
+    "chopper_power_MW": 18.053641053123425,
+    "chopper_energy_MJ": 19.733358704609667,
+    "cable_tension_kN": 349.05801184743007,
+    "vbus_max_V": 7126.662660443644,
+    "payout_m": 87.04435225258236
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 24947290.260359652,
+    "E_mot": 25158189.3448564,
+    "E_brake": 0.0,
+    "E_fric": 5373828.674831191,
+    "E_damp": 184594.8159946028,
+    "E_roll": 605615.2199193762,
+    "E_chop": 19733358.704609666,
+    "E_thrust": 10093586.987116678,
+    "balance_err": -6.119239195628214e-11,
+    "elec_balance_err": -1.099642931100436e-05
+   },
+   "events": [],
+   "fail": [
+    "RMS"
+   ],
+   "cycle": 28.35519204209678,
+   "cycle_parts": {
+    "arrest": 2.8477999999997192,
+    "release": 6.0,
+    "retract": 16.50739204209706,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "ayrik bara + PCS",
+   "patch": {
+    "pcs": {
+     "shared": false
+    },
+    "faults": {
+     "pcs_loss_time": 0.3
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 99.3214955391012,
+    "t_stop": 2.778999999999727,
+    "peak_hook_load": 758875.3640043789,
+    "peak_g": 3.0806939301472474,
+    "peak_tension": 414741.6124474099,
+    "peak_lateral": 0.0,
+    "track_rms": 4.215482413909733,
+    "vbus_max": 6500.0,
+    "vbus_min": 6268.185204527759,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6764540786780917
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 0.0,
+    "motor_torque_assist_kNm": 219.99999999999255,
+    "motor_power_regen_MW": 0.0,
+    "motor_power_motoring_MW": 11.64269517298464,
+    "motor_current_A": 3666.6666666665424,
+    "brake_torque_kNm": 236.50680409946733,
+    "brake_energy_MJ": 7.169103671923959,
+    "twister_torque_kNm": 197.09601114896358,
+    "twister_energy_MJ": 18.970751262608736,
+    "shaft_speed_rpm": 872.6785434025044,
+    "chopper_power_MW": 0.0,
+    "chopper_energy_MJ": 0.0,
+    "cable_tension_kN": 414.74161244740986,
+    "vbus_max_V": 6500.0,
+    "payout_m": 85.44779477979445
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 37941502.52521747,
+    "E_mot": -2202848.2269668602,
+    "E_brake": 14338207.343847917,
+    "E_fric": 5118049.755864147,
+    "E_damp": 297967.0155203688,
+    "E_roll": 595928.9736521329,
+    "E_chop": 0.0,
+    "E_thrust": 9932149.553910125,
+    "balance_err": -0.0009745473760957998,
+    "elec_balance_err": 7.222945372253905e-05
+   },
+   "events": [
+    [
+     0.3001999999999996,
+     "PCS_KAYBI"
+    ]
+   ],
+   "fail": [
+    "RMS"
+   ],
+   "cycle": 29.520299129965466,
+   "cycle_parts": {
+    "arrest": 2.778999999999727,
+    "release": 7.5,
+    "retract": 16.24129912996574,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "yanal sifirlama +4 m",
+   "patch": {
+    "ctrl": {
+     "lateral": "null"
+    },
+    "ac": {
+     "offset": 4.0
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 97.82091135591749,
+    "t_stop": 2.713599999999734,
+    "peak_hook_load": 750153.3522182908,
+    "peak_g": 3.040280568150731,
+    "peak_tension": 505398.59509712574,
+    "peak_lateral": 157381.78922810667,
+    "track_rms": 2.6298003054511545,
+    "vbus_max": 7071.199464425107,
+    "vbus_min": 5826.773078158208,
+    "v0_est": 64.92598422909572,
+    "y0_est": 4.033135990927705,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.7016167868652167
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999997,
+    "motor_power_regen_MW": 9.911072969116038,
+    "motor_power_motoring_MW": 13.168106864314563,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 78.7532210053825,
+    "brake_energy_MJ": 0.6303021083587911,
+    "twister_torque_kNm": 229.64360654888205,
+    "twister_energy_MJ": 21.974510601779176,
+    "shaft_speed_rpm": 941.9819042732126,
+    "chopper_power_MW": 10.069312294203447,
+    "chopper_energy_MJ": 4.606169071844339,
+    "cable_tension_kN": 505.39859509712574,
+    "vbus_max_V": 7071.199464425107,
+    "payout_m": 87.43744561142506
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 39192447.150395885,
+    "E_mot": 9992276.609013228,
+    "E_brake": 630302.1083587911,
+    "E_fric": 5140450.475550524,
+    "E_damp": 317788.37186200125,
+    "E_roll": 586925.4685600124,
+    "E_chop": 4606169.071844338,
+    "E_thrust": 9782091.135591717,
+    "balance_err": -3.0182907182468787e-10,
+    "elec_balance_err": -1.2795976801320004e-05
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 29.78650760190391,
+   "cycle_parts": {
+    "arrest": 2.713599999999734,
+    "release": 7.5,
+    "retract": 16.572907601904177,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "oracle",
+   "patch": {
+    "ctrl": {
+     "estimator": "oracle"
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 97.42576385142351,
+    "t_stop": 2.6989999999997356,
+    "peak_hook_load": 740921.6109271308,
+    "peak_g": 2.9975053791452635,
+    "peak_tension": 411154.1056530416,
+    "peak_lateral": 0.0,
+    "track_rms": 1.4881360582174656,
+    "vbus_max": 7078.837702210538,
+    "vbus_min": 5802.97126950495,
+    "v0_est": 64.88649600440368,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6991971764683157
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 180.45531518695387,
+    "motor_power_regen_MW": 7.403106649666572,
+    "motor_power_motoring_MW": 8.626710144473957,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 16.396758581273964,
+    "brake_energy_MJ": 0.03530658146636356,
+    "twister_torque_kNm": 206.65777762546006,
+    "twister_energy_MJ": 19.526506369630827,
+    "shaft_speed_rpm": 893.5960860505792,
+    "chopper_power_MW": 11.161585975272045,
+    "chopper_energy_MJ": 5.3478534228530705,
+    "cable_tension_kN": 411.1541056530416,
+    "vbus_max_V": 7078.837702210538,
+    "payout_m": 83.57372602287762
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 39053012.73926166,
+    "E_mot": 10759476.673622547,
+    "E_brake": 70613.16293272712,
+    "E_fric": 5119316.237108882,
+    "E_damp": 267103.32658370474,
+    "E_roll": 584554.5839129467,
+    "E_chop": 5347853.42285307,
+    "E_thrust": 9742576.38514237,
+    "balance_err": -3.706148839112313e-11,
+    "elec_balance_err": -1.3853186563763522e-05
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 29.127954337146008,
+   "cycle_parts": {
+    "arrest": 2.6989999999997356,
+    "release": 7.5,
+    "retract": 15.928954337146271,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "tek asamali kestirim",
+   "patch": {
+    "ctrl": {
+     "stretch_comp": false
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 99.83298322452372,
+    "t_stop": 2.5623999999997507,
+    "peak_hook_load": 874751.0706989175,
+    "peak_g": 3.6176029594056036,
+    "peak_tension": 442634.49929943535,
+    "peak_lateral": 0.0,
+    "track_rms": 4.594239659102856,
+    "vbus_max": 6877.816935022766,
+    "vbus_min": 4908.192220345639,
+    "v0_est": 71.1305237557266,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.8039735854306027
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 180.45531518695387,
+    "motor_power_regen_MW": 9.825639069370139,
+    "motor_power_motoring_MW": 12.166582727641975,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 58.224696640137864,
+    "brake_energy_MJ": 0.44841882589802784,
+    "twister_torque_kNm": 220.24212595793745,
+    "twister_energy_MJ": 22.49409085041117,
+    "shaft_speed_rpm": 922.4983028087543,
+    "chopper_power_MW": 0.0,
+    "chopper_energy_MJ": 0.0,
+    "cable_tension_kN": 442.63449929943533,
+    "vbus_max_V": 6877.816935022766,
+    "payout_m": 85.95357616007485
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 44988181.70082234,
+    "E_mot": 3632561.217776868,
+    "E_brake": 896837.6517960557,
+    "E_fric": 5593047.9688441865,
+    "E_damp": 247661.85488480577,
+    "E_roll": 598997.9000265712,
+    "E_chop": 0.0,
+    "E_thrust": 9983298.322452411,
+    "balance_err": -2.015063427929727e-11,
+    "elec_balance_err": -0.009123895376858208
+   },
+   "events": [],
+   "fail": [
+    "RMS"
+   ],
+   "cycle": 29.387996026678895,
+   "cycle_parts": {
+    "arrest": 2.5623999999997507,
+    "release": 7.5,
+    "retract": 16.325596026679143,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "enkoder 4096",
+   "patch": {
+    "ctrl": {
+     "encoder_counts": 4096
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 97.62548596393935,
+    "t_stop": 2.702799999999735,
+    "peak_hook_load": 751377.5951103687,
+    "peak_g": 3.0459530864163127,
+    "peak_tension": 406450.3415867242,
+    "peak_lateral": 0.0,
+    "track_rms": 2.129983748305221,
+    "vbus_max": 7080.867484861822,
+    "vbus_min": 5849.493584957504,
+    "v0_est": 64.94609985697312,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6972085580381862
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999258,
+    "motor_power_regen_MW": 7.432297329118298,
+    "motor_power_motoring_MW": 11.629046368583344,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 16.772364497521913,
+    "brake_energy_MJ": 0.04414769650778661,
+    "twister_torque_kNm": 202.66559214100766,
+    "twister_energy_MJ": 19.477201380842942,
+    "shaft_speed_rpm": 884.9228136256193,
+    "chopper_power_MW": 11.452238882812626,
+    "chopper_energy_MJ": 5.445476868127836,
+    "cable_tension_kN": 406.4503415867242,
+    "vbus_max_V": 7080.867484861822,
+    "payout_m": 83.77112690303437
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 38954402.761685885,
+    "E_mot": 10856625.30466503,
+    "E_brake": 88295.39301557322,
+    "E_fric": 5121320.636067632,
+    "E_damp": 265554.51675730885,
+    "E_roll": 585752.9187769543,
+    "E_chop": 5445476.868127836,
+    "E_thrust": 9762548.5963939,
+    "balance_err": -2.379591199516801e-10,
+    "elec_balance_err": -1.974770536745441e-05
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 29.164654483838795,
+   "cycle_parts": {
+    "arrest": 2.702799999999735,
+    "release": 7.5,
+    "retract": 15.961854483839062,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "tork dalgalanmasi %8",
+   "patch": {
+    "motor": {
+     "ripple_amp": 0.08
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 97.62974135487929,
+    "t_stop": 2.704199999999735,
+    "peak_hook_load": 763613.3870194416,
+    "peak_g": 3.102647516538975,
+    "peak_tension": 420252.11896115186,
+    "peak_lateral": 0.0,
+    "track_rms": 2.2651127956335118,
+    "vbus_max": 7081.533342476262,
+    "vbus_min": 5869.0012120435185,
+    "v0_est": 64.86944851994764,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6954042297192026
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 237.59998588332942,
+    "motor_torque_assist_kNm": 222.9112596759371,
+    "motor_power_regen_MW": 7.452611875639203,
+    "motor_power_motoring_MW": 11.974407677948665,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 16.39320003211014,
+    "brake_energy_MJ": 0.041850645134606256,
+    "twister_torque_kNm": 201.9738970816289,
+    "twister_energy_MJ": 19.425636975608874,
+    "shaft_speed_rpm": 883.4114078305516,
+    "chopper_power_MW": 11.54762166538372,
+    "chopper_energy_MJ": 5.54689457082248,
+    "cable_tension_kN": 420.25211896115184,
+    "vbus_max_V": 7081.533342476262,
+    "payout_m": 83.77533293803988
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 38851273.95121775,
+    "E_mot": 10962714.130536241,
+    "E_brake": 83701.2902692125,
+    "E_fric": 5114603.477421879,
+    "E_damp": 270547.68648466934,
+    "E_roll": 585778.4497579118,
+    "E_chop": 5546894.57082248,
+    "E_thrust": 9762974.135487968,
+    "balance_err": -2.1794571422517397e-10,
+    "elec_balance_err": 6.129344550815559e-05
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 29.16675548967305,
+   "cycle_parts": {
+    "arrest": 2.704199999999735,
+    "release": 7.5,
+    "retract": 15.962555489673314,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "itki kesme 0.5 s",
+   "patch": {
+    "ac": {
+     "thrust_cut_time": 0.5
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 97.47778741750187,
+    "t_stop": 2.7161999999997337,
+    "peak_hook_load": 731599.3835536705,
+    "peak_g": 3.371325102185481,
+    "peak_tension": 406899.2871110053,
+    "peak_lateral": 0.0,
+    "track_rms": 2.059215463222411,
+    "vbus_max": 7020.897083959789,
+    "vbus_min": 5785.247199577285,
+    "v0_est": 64.94422227195827,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.763539254333919
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 219.99999999999997,
+    "motor_torque_assist_kNm": 219.99999999999255,
+    "motor_power_regen_MW": 5.664837524000932,
+    "motor_power_motoring_MW": 11.64269517298464,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 14.387045328128362,
+    "brake_energy_MJ": 0.010314603888465286,
+    "twister_torque_kNm": 202.4506812035712,
+    "twister_energy_MJ": 19.05321479308888,
+    "shaft_speed_rpm": 884.4534936147484,
+    "chopper_power_MW": 2.934325516730865,
+    "chopper_energy_MJ": 0.5224709874955242,
+    "cable_tension_kN": 406.89928711100526,
+    "vbus_max_V": 7020.897083959789,
+    "payout_m": 83.6251440547069
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 38106429.58617776,
+    "E_mot": 5864147.11634788,
+    "E_brake": 20629.207776930572,
+    "E_fric": 5059316.912160606,
+    "E_damp": 272233.88949451374,
+    "E_roll": 584866.7270235493,
+    "E_chop": 522470.9874955243,
+    "E_thrust": 3762920.9143450386,
+    "balance_err": -2.4432229251871834e-10,
+    "elec_balance_err": -5.974780011294893e-06
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 29.15372400911755,
+   "cycle_parts": {
+    "arrest": 2.7161999999997337,
+    "release": 7.5,
+    "retract": 15.937524009117816,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "ayrintili akim cevrimi",
+   "patch": {
+    "ctrl": {
+     "inner_mode": "detailed"
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 97.64759761510328,
+    "t_stop": 2.6975999999997358,
+    "peak_hook_load": 754480.8870123015,
+    "peak_g": 3.0603321611171412,
+    "peak_tension": 403611.7377986224,
+    "peak_lateral": 0.0,
+    "track_rms": 2.1580830024928814,
+    "vbus_max": 7080.411466712648,
+    "vbus_min": 5829.016313207737,
+    "v0_est": 65.10309694629481,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0.5,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6995525556850236
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 220.19264801823363,
+    "motor_torque_assist_kNm": 225.0,
+    "motor_power_regen_MW": 7.504611069395949,
+    "motor_power_motoring_MW": 11.77769623191251,
+    "motor_current_A": 3750.0,
+    "brake_torque_kNm": 17.77771821184155,
+    "brake_energy_MJ": 0.04943974014682774,
+    "twister_torque_kNm": 203.07857340339194,
+    "twister_energy_MJ": 19.54239265451074,
+    "shaft_speed_rpm": 885.823979307606,
+    "chopper_power_MW": 11.386925419348273,
+    "chopper_energy_MJ": 5.290623679403425,
+    "cable_tension_kN": 403.6117377986224,
+    "vbus_max_V": 7080.411466712648,
+    "payout_m": 83.7929821394269
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 39084785.30902148,
+    "E_mot": 10706931.325547462,
+    "E_brake": 98879.48029365548,
+    "E_fric": 5131083.6572359605,
+    "E_damp": 263555.39127787156,
+    "E_roll": 585885.5857264589,
+    "E_chop": 5290623.679403425,
+    "E_thrust": 9764759.761510324,
+    "balance_err": -4.847085623410262e-12,
+    "elec_balance_err": 6.301550553555511e-05
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 29.16309702323755,
+   "cycle_parts": {
+    "arrest": 2.6975999999997358,
+    "release": 7.5,
+    "retract": 15.965497023237816,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "hafif kose tasarimi",
+   "patch": {
+    "sched": {
+     "weight_edges": [
+      10000,
+      14000,
+      18000
+     ],
+     "plate_by_weight": [
+      0.25,
+      0.4,
+      0.6,
+      1.0
+     ],
+     "assist_by_weight": [
+      1.0,
+      0.9,
+      0.7,
+      0.3
+     ]
+    },
+    "ac": {
+     "mass": 8000,
+     "entry_speed": 68
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 98.58135719870347,
+    "t_stop": 2.7293999999997323,
+    "peak_hook_load": 373896.52405628125,
+    "peak_g": 3.566469470645785,
+    "peak_tension": 243716.98283370223,
+    "peak_lateral": 0.0,
+    "track_rms": 2.742557033408487,
+    "vbus_max": 7059.851194696803,
+    "vbus_min": 6006.191898703537,
+    "v0_est": 66.59861473564214,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 0,
+    "plate": 0.25,
+    "assist": 1.0,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.3772888539928189
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 108.01123723444451,
+    "motor_torque_assist_kNm": 219.99999999999997,
+    "motor_power_regen_MW": 4.740432267616064,
+    "motor_power_motoring_MW": 17.394148031173767,
+    "motor_current_A": 3666.666666666666,
+    "brake_torque_kNm": 0.0,
+    "brake_energy_MJ": 0.0,
+    "twister_torque_kNm": 57.523006055994614,
+    "twister_energy_MJ": 5.327642252670606,
+    "shaft_speed_rpm": 942.9011446138163,
+    "chopper_power_MW": 8.45081056768509,
+    "chopper_energy_MJ": 6.204180983785773,
+    "cable_tension_kN": 243.71698283370225,
+    "vbus_max_V": 7059.851194696803,
+    "payout_m": 84.71601670312731
+   },
+   "energy": {
+    "ke0": 18496000.0,
+    "E_wt": 10655284.505341213,
+    "E_mot": 11429793.926963944,
+    "E_brake": 0.0,
+    "E_fric": 5366413.788798035,
+    "E_damp": 198735.2136080639,
+    "E_roll": 591488.1436239025,
+    "E_chop": 6204180.983785773,
+    "E_thrust": 9858135.71987034,
+    "balance_err": -2.34383317902942e-10,
+    "elec_balance_err": -2.106375939729962e-06
+   },
+   "events": [],
+   "fail": [],
+   "cycle": 27.848736117187617,
+   "cycle_parts": {
+    "arrest": 2.7293999999997323,
+    "release": 6.0,
+    "retract": 16.119336117187885,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  },
+  {
+   "name": "fren 120 kN.m, destek yok",
+   "patch": {
+    "brake": {
+     "t_max": 120000.0
+    },
+    "sched": {
+     "assist_by_weight": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "faults": {
+     "pcs_loss_time": 0.6
+    }
+   },
+   "metrics": {
+    "stopped": true,
+    "runout": 108.10781457509731,
+    "t_stop": 3.56539999999964,
+    "peak_hook_load": 707207.3277064747,
+    "peak_g": 2.8412905555855557,
+    "peak_tension": 585900.0334907989,
+    "peak_lateral": 0.0,
+    "track_rms": 7.216533241638403,
+    "vbus_max": 6500.659304994014,
+    "vbus_min": 6172.197038550183,
+    "v0_est": 65.14123259387567,
+    "y0_est": 0.0,
+    "speed_bin": 2,
+    "weight_bin": 2,
+    "plate": 1.0,
+    "assist": 0,
+    "runout_target": 97.0,
+    "bsc_active": false,
+    "twister_share": 0.6867951870904725
+   },
+   "sizing": {
+    "motor_torque_brake_kNm": 68.76556152254315,
+    "motor_torque_assist_kNm": 219.9999991378806,
+    "motor_power_regen_MW": 1.5473177755528174,
+    "motor_power_motoring_MW": 6.873151645766359,
+    "motor_current_A": 3666.66665229801,
+    "brake_torque_kNm": 119.99999999993686,
+    "brake_energy_MJ": 7.219054271913268,
+    "twister_torque_kNm": 200.27908648989526,
+    "twister_energy_MJ": 19.645232796226153,
+    "shaft_speed_rpm": 879.6971428909087,
+    "chopper_power_MW": 0.0,
+    "chopper_energy_MJ": 0.0,
+    "cable_tension_kN": 585.9000334907989,
+    "vbus_max_V": 6500.659304994014,
+    "payout_m": 94.14348158366408
+   },
+   "energy": {
+    "ke0": 46475000.0,
+    "E_wt": 39290465.59245231,
+    "E_mot": -3106548.398319327,
+    "E_brake": 14438108.543826535,
+    "E_fric": 5397154.497632259,
+    "E_damp": 540590.0745679697,
+    "E_roll": 648646.8875521012,
+    "E_chop": 0.0,
+    "E_thrust": 10810781.457509875,
+    "balance_err": -0.00041216052695507643,
+    "elec_balance_err": 1.5074232503884001e-05
+   },
+   "events": [
+    [
+     0.6001999999999665,
+     "PCS_KAYBI"
+    ]
+   ],
+   "fail": [
+    "runout",
+    "RMS"
+   ],
+   "cycle": 31.755980263943655,
+   "cycle_parts": {
+    "arrest": 3.56539999999964,
+    "release": 7.5,
+    "retract": 17.690580263944014,
+    "plate_wait": 0.0,
+    "ready": 3.0,
+    "comm_retry": 0.0
+   }
+  }
+ ],
+ "recovery": {
+  "n": 7,
+  "rows": [
+   {
+    "cycle": 29.164655561226855,
+    "temp_peak": 33.1187478532903,
+    "runout": 97.62549250412698,
+    "ok": true
+   },
+   {
+    "cycle": 26.60807327140305,
+    "temp_peak": 35.264418689470446,
+    "runout": 82.80639787950379,
+    "ok": true
+   },
+   {
+    "cycle": 25.127923353099135,
+    "temp_peak": 36.105095294016486,
+    "runout": 82.85467029124358,
+    "ok": true
+   },
+   {
+    "cycle": 26.640384793700044,
+    "temp_peak": 37.64302190196733,
+    "runout": 82.88189712479831,
+    "ok": true
+   },
+   {
+    "cycle": 25.565307848067214,
+    "temp_peak": 37.89209386441159,
+    "runout": 83.34730931042104,
+    "ok": true
+   },
+   {
+    "cycle": 26.618699904585654,
+    "temp_peak": 39.5930539952747,
+    "runout": 82.88814647400108,
+    "ok": true
+   },
+   {
+    "cycle": 24.936755390150154,
+    "temp_peak": 40.20069863887556,
+    "runout": 82.82033064054849,
+    "ok": true
+   }
+  ],
+  "summary": {
+   "n": 7,
+   "interval": 45.0,
+   "all_ok": true,
+   "max_cycle": 29.164655561226855,
+   "mean_cycle": 26.380257160318877,
+   "cycle_req": 35.0,
+   "cycle_ok": true,
+   "rate_ok": true,
+   "temp_max": 40.20069863887556,
+   "temp_ok": true
+  }
+ }
+}

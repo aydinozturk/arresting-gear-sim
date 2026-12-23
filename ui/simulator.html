@@ -103,6 +103,7 @@ code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);pa
   <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
     <span class="chip warnchip">TÜM PARAMETRELER VARSAYIM</span>
     <span class="chip" id="runtime">—</span>
+    <a class="chip" href="tasarim.html" style="text-decoration:none">Tasarım tezgâhı (v2, iki mil) →</a>
   </div>
 </header>
 
@@ -684,7 +685,6 @@ function simulate(p, traceEvery = 20) {
   return { metrics, energy, trace: tr, events, tasks: taskReport, checks, drops: deck.dropTimes };
 }
 
-{ defaults, binOf, gainsOf, payout, dpayout, X_ENGAGE, X_RAMP };
 
 return {defaults, simulate, binOf, gainsOf};
 })();

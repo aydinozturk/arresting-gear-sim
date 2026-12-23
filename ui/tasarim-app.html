@@ -1,0 +1,935 @@
+<title>Yakalama Sistemi Tasarım Tezgâhı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --surface-2:#e3e8ed; --line:#c6d0d9;
+  --fg:#162029; --fg-dim:#5c6b78; --fg-faint:#8696a3;
+  --accent:#b9770e; --accent-soft:#f3e2c3;
+  --twister:#0d7377; --motor:#6b46c1; --brake:#c0392b; --bus:#2563a8;
+  --port:#b9770e; --stbd:#2563a8;
+  --ok:#1f7a4d; --warn:#9a6508; --bad:#b03a2e;
+  --deck:#9aa7b1; --deck-mark:#e8edf1;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1217; --surface:#151d24; --surface-2:#1c262f; --line:#2b3741;
+  --fg:#e2e9ef; --fg-dim:#93a4b2; --fg-faint:#6b7d8b;
+  --accent:#e8a33c; --accent-soft:#3a2d16;
+  --twister:#3ec1c6; --motor:#a98ae8; --brake:#ef7b6c; --bus:#5e9fe0;
+  --port:#e8a33c; --stbd:#5e9fe0;
+  --ok:#4db87c; --warn:#dca63c; --bad:#e8705f;
+  --deck:#39454f; --deck-mark:#55646f;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);line-height:1.45;margin:0}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px;max-width:1400px;margin:0 auto}
+h1{font-size:1.45rem;font-weight:600;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font-size:.72rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-dim);margin:0 0 10px}
+h3{font-size:.78rem;font-weight:600;margin:0 0 6px;color:var(--fg-dim)}
+p{margin:0}
+a{color:var(--accent)}
+.sub{color:var(--fg-dim);font-size:.9rem;margin-top:6px;max-width:74ch}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+.chip{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.04em;padding:4px 9px;border-radius:3px;border:1px solid var(--line);color:var(--fg-dim);background:var(--surface);white-space:nowrap;text-decoration:none}
+.chip.warnchip{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+a.chip:hover{border-color:var(--accent);color:var(--fg)}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.preset{font-family:var(--font-ui);font-size:.8rem;padding:6px 11px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;transition:border-color .12s,background .12s}
+.preset:hover{border-color:var(--accent)}
+.preset[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+aside .group{margin-bottom:16px}
+aside .group:last-child{margin-bottom:0}
+.ctl{margin-bottom:10px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.78rem;color:var(--fg-dim);margin-bottom:3px}
+.ctl .val{font-family:var(--font-mono);font-size:.78rem;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl .hint{font-size:.68rem;color:var(--fg-faint);margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+select{width:100%;font-family:var(--font-ui);font-size:.82rem;padding:5px 7px;border-radius:4px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg)}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+button.pb,label.pb{font-family:var(--font-ui);font-size:.8rem;padding:5px 12px;border-radius:4px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+button.pb:hover,label.pb:hover{border-color:var(--accent)}
+button.pb.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.pb:disabled{opacity:.5;cursor:default}
+@media (prefers-color-scheme:dark){.preset[aria-pressed="true"],button.pb.primary{color:#15202a}}
+main{display:flex;flex-direction:column;gap:18px;min-width:0}
+canvas{display:block;width:100%}
+.playbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#scrub{flex:1 1 180px;min-width:120px;accent-color:var(--accent)}
+.tele{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:1px;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tele div{background:var(--surface);padding:8px 10px;min-width:0;box-shadow:0 0 0 .5px var(--line)}
+.tele .k{font-size:.66rem;letter-spacing:.07em;text-transform:uppercase;color:var(--fg-faint)}
+.tele .v{font-family:var(--font-mono);font-size:.95rem;font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verdict{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.vbadge{font-family:var(--font-mono);font-weight:600;font-size:1rem;letter-spacing:.06em;padding:7px 16px;border-radius:4px}
+.vbadge.pass{background:var(--ok);color:#fff}
+.vbadge.fail{background:var(--bad);color:#fff}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;flex:1 1 420px;min-width:0}
+.check{border-left:3px solid var(--line);padding-left:9px}
+.check.ok{border-left-color:var(--ok)}
+.check.no{border-left-color:var(--bad)}
+.check .cl{font-size:.7rem;color:var(--fg-dim)}
+.check .cv{font-family:var(--font-mono);font-size:.9rem;font-variant-numeric:tabular-nums}
+.check .cv .lim{color:var(--fg-faint);font-size:.78rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.72rem;color:var(--fg-dim);margin-top:7px}
+.legend i{display:inline-block;width:11px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.ebar{display:flex;height:22px;border-radius:4px;overflow:hidden;border:1px solid var(--line);margin-top:4px}
+.ebar span{display:block;font-family:var(--font-mono);font-size:.68rem;color:#fff;text-align:center;line-height:22px;white-space:nowrap;overflow:hidden}
+.note{font-size:.78rem;color:var(--fg-dim);margin-top:8px}
+.note b{color:var(--fg);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.78rem}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;color:var(--fg-dim);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase}
+td.n{font-family:var(--font-mono);text-align:right;font-variant-numeric:tabular-nums}
+td.okc{color:var(--ok);font-weight:600}
+td.noc{color:var(--bad);font-weight:600}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 12px}
+.tab{font-family:var(--font-ui);font-size:.82rem;padding:7px 12px;border:none;background:none;color:var(--fg-dim);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+.study-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.study-head .note{margin:0}
+.progress{font-family:var(--font-mono);font-size:.75rem;color:var(--fg-dim)}
+.heat{display:grid;gap:2px;font-family:var(--font-mono);font-size:.66rem}
+.heat .c{padding:5px 2px;text-align:center;border-radius:2px;color:#fff;cursor:pointer;min-width:0;overflow:hidden}
+.heat .c:hover{outline:2px solid var(--fg)}
+.heat .c.sel{outline:2px solid var(--accent);outline-offset:1px}
+.heat .h{color:var(--fg-faint);text-align:center;padding:4px 0}
+.heat .rh{color:var(--fg-faint);text-align:right;padding:5px 6px 5px 0;white-space:nowrap}
+.heat .c.pending{background:var(--surface-2)!important;color:var(--fg-faint)}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:.78rem;color:var(--fg-dim)}
+code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);padding:1px 4px;border-radius:3px}
+.err{color:var(--bad);font-size:.78rem;margin-top:6px}
+@media (max-width:900px){.layout{grid-template-columns:1fr} aside{position:static;max-height:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Yakalama Sistemi Tasarım Tezgâhı</h1>
+    <p class="sub">Kendi yakalama sisteminizi boyutlandırmak için: iki ayrı mil (iskele/sancak), su türbini plakası, motor, mekanik fren ve onu süren yedek kontrolcü (BSC), enkoderden hız ve kaçıklık kestirimi. Bir ayarı değiştirin, yakalama yeniden hesaplanır; aşağıda zarfı, arıza matrisini ve ardışık inişi tarayıcıda koşabilirsiniz.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+    <span class="chip warnchip">TÜM PARAMETRELER VARSAYIM</span>
+    <span class="chip" id="runtime">—</span>
+    <a class="chip" href="simulator.html">Gerçek zamanlı yazılım tezgâhı (v1) →</a>
+  </div>
+</header>
+
+<div class="presets" id="presets"></div>
+
+<div class="layout">
+  <aside class="panel" id="aside"></aside>
+
+  <main>
+    <section class="panel">
+      <h2>Güverte — yukarıdan görünüm</h2>
+      <canvas id="deck" height="290"></canvas>
+      <div class="playbar">
+        <button class="pb" id="play">▶ Oynat</button>
+        <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Zaman">
+        <button class="pb" id="spd" title="Oynatma hızı">0.25×</button>
+      </div>
+    </section>
+
+    <section class="tele" id="tele"></section>
+
+    <section class="panel">
+      <h2>İki mil — anlık tork dağılımı</h2>
+      <canvas id="shafts" height="150"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--twister)"></i>su türbini</span>
+        <span><i style="background:var(--motor)"></i>motor (sağa: frenleme / sola: motorlama, destek)</span>
+        <span><i style="background:var(--brake)"></i>mekanik fren</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Kabul ölçütleri</h2>
+      <div class="verdict">
+        <span class="vbadge" id="verdict">—</span>
+        <div class="checks" id="checks"></div>
+      </div>
+      <p class="note" id="estnote"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Olaylar</h2>
+      <canvas id="strip" height="118"></canvas>
+      <p class="note" id="evnote"></p>
+    </section>
+
+    <div class="charts">
+      <section class="panel">
+        <h2>Hız, referans ve kestirim</h2>
+        <canvas id="c_v" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>uçak hızı</span><span><i style="background:var(--fg-faint)"></i>referans</span><span><i style="background:var(--motor)"></i>enkoder kestirimi</span></div>
+      </section>
+      <section class="panel">
+        <h2>Kanca yükü ve halat gerilimleri</h2>
+        <canvas id="c_h" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--fg)"></i>kanca yükü</span><span><i style="background:var(--port)"></i>iskele halatı</span><span><i style="background:var(--stbd)"></i>sancak halatı</span><span><i style="background:var(--bad)"></i>limit</span></div>
+      </section>
+      <section class="panel">
+        <h2>İskele mili torku</h2>
+        <canvas id="c_tp" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--twister)"></i>türbin</span><span><i style="background:var(--motor)"></i>motor</span><span><i style="background:var(--brake)"></i>fren</span></div>
+      </section>
+      <section class="panel">
+        <h2>Sancak mili torku</h2>
+        <canvas id="c_ts" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--twister)"></i>türbin</span><span><i style="background:var(--motor)"></i>motor</span><span><i style="background:var(--brake)"></i>fren</span></div>
+      </section>
+      <section class="panel">
+        <h2>Yavaşlama</h2>
+        <canvas id="c_g" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>g</span><span><i style="background:var(--bad)"></i>limit</span></div>
+      </section>
+      <section class="panel">
+        <h2>DC bara gerilimi</h2>
+        <canvas id="c_b" height="190"></canvas>
+        <div class="legend"><span><i style="background:var(--bus)"></i>bara</span><span><i style="background:var(--warn)"></i>enerji boşaltma eşiği</span><span><i style="background:var(--bad)"></i>limit</span></div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="panel">
+        <h2>Enerji paylaşımı</h2>
+        <div class="ebar" id="ebar"></div>
+        <p class="note" id="enote"></p>
+        <h2 style="margin-top:16px">Çevrim süresi</h2>
+        <div class="ebar" id="cbar"></div>
+        <p class="note" id="cnote"></p>
+      </section>
+      <section class="panel">
+        <h2>Boyutlandırma — bu yakalamanın tepe değerleri</h2>
+        <table id="sizing"></table>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Tasarım çalışmaları</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="env" aria-selected="true">Zarf</button>
+        <button class="tab" role="tab" data-tab="flt" aria-selected="false">Arıza matrisi</button>
+        <button class="tab" role="tab" data-tab="rec" aria-selected="false">Ardışık iniş</button>
+      </div>
+      <div data-pane="env">
+        <div class="study-head">
+          <button class="pb primary" id="env_run">Zarfı hesapla</button>
+          <select id="env_metric" style="width:auto"><option value="runout">kaçış [m]</option><option value="peak_g">tepe g</option><option value="track_rms">RMS [m/s]</option><option value="peak_hook_load">kanca [kN]</option><option value="v0err">hız kestirim hatası</option></select>
+          <span class="progress" id="env_prog"></span>
+        </div>
+        <p class="note" style="margin:0 0 10px">Ağırlık × temas hızı, geçerli tasarım ve kaçıklıkla (160 yakalama). Yeşil geçti; turuncu yalnızca kalite ölçütlerinden (RMS, g, kanca, gerilim) kaldı; kırmızı kaçış limitini aştı ya da durmadı. Bir hücreye tıklayınca o yakalama yukarıda açılır.</p>
+        <div id="env_grid"></div>
+        <div id="env_sizing"></div>
+      </div>
+      <div data-pane="flt" hidden>
+        <div class="study-head">
+          <button class="pb primary" id="flt_run">Arıza matrisini koş</button>
+          <span class="progress" id="flt_prog"></span>
+        </div>
+        <p class="note" style="margin:0 0 10px">Geçerli uçak ve tasarım için dokuz arıza. Türbin arızası “tanınıyor” satırında kontrolcü arızayı 20 ms içinde öğreniyor ve kalan kapasiteyi tam biliyor; “tanınmaz” satırı bilmediği durum.</p>
+        <table id="flt_table"></table>
+      </div>
+      <div data-pane="rec" hidden>
+        <div class="study-head">
+          <button class="pb primary" id="rec_run">Ardışık inişi koş</button>
+          <label class="note" style="margin:0">uçak sayısı <select id="rec_n" style="width:auto"><option>14</option><option selected>28</option><option>40</option></select></label>
+          <label class="note" style="margin:0">aralık <select id="rec_int" style="width:auto"><option>35</option><option>40</option><option selected>45</option><option>60</option></select> s</label>
+          <span class="progress" id="rec_prog"></span>
+        </div>
+        <canvas id="rec_chart" height="210"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>çevrim süresi [s]</span><span><i style="background:var(--warn)"></i>çevrim eşiği</span><span><i style="background:var(--twister)"></i>su sıcaklığı [°C]</span><span><i style="background:var(--brake)"></i>sıcaklık sınırı</span></div>
+        <p class="note" id="rec_note"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  Model saf Python olarak <code>aagsim/</code> altında; bu sayfadaki motor onun satır satır JavaScript portu ve
+  <code>ui/verify_aagsim.mjs</code> ile 21 durumda Python çıktısına karşı sayı sayı doğrulanıyor (yayın akışı fark varsa durur).
+  Tasarım dosyası Python’la ortak: buradan indirdiğiniz JSON’u <code>python3 -m aagsim envelope --design dosya.json</code> ile koşabilirsiniz.
+  Parametreler <b>varsayımdır</b>; sonuçlar gerçek bir AAG’nin doğrulaması değil, göreli etkilerdir.
+  Modelin sınırları ve temel tasarımın sonuçları: <code>docs/tasarim-simulatoru.md</code>.
+</footer>
+</div>
+
+<script>
+/* ENGINE */
+</script>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x,d=1) => (x===undefined||x===null||!isFinite(x)) ? '—' : x.toFixed(d);
+const S = AAGSIM;
+
+// ============================================================ tasarim durumu
+let D = S.defaultDesign();
+let FAULT_T = 0.3;
+const wbin = () => S.weightBin(D.sched, D.ac.mass + D.faults.weight_est_error);
+const SIDE_TR = {port:'iskele', stbd:'sancak'};
+const activeFaultTimes = () => [D.faults.pcs_loss_time, D.faults.motor_fail_time, D.faults.twister_fail_time, D.faults.aec_fail_time].filter(t => t >= 0);
+function setFaultTimes(t){
+  FAULT_T = t;
+  for (const k of ['pcs_loss_time','motor_fail_time','twister_fail_time','aec_fail_time']) if (D.faults[k] >= 0) D.faults[k] = t;
+}
+const kNm = v => (v/1000).toFixed(0)+' kN·m';
+
+// Her kontrol tasarim nesnesinin bir alanina baglidir (iki yonlu).
+const GROUPS = [
+ ['Uçak', [
+  {id:'mass', label:'Kanca ağırlığı', min:8000, max:30000, step:500, get:()=>D.ac.mass, set:v=>D.ac.mass=v, fmt:v=>(v/1000).toFixed(1)+' t'},
+  {id:'speed', label:'Temas hızı', min:45, max:82, step:1, get:()=>D.ac.entry_speed, set:v=>D.ac.entry_speed=v, fmt:v=>v+' m/s'},
+  {id:'offset', label:'Merkez hattından kaçıklık', min:-8, max:8, step:0.5, get:()=>D.ac.offset, set:v=>D.ac.offset=v, fmt:v=>(v>0?'+':'')+v.toFixed(1)+' m '+(v>0?'(iskele)':v<0?'(sancak)':'')},
+  {id:'werr', label:'Ağırlık bilgisi hatası', min:-6000, max:6000, step:500, get:()=>D.faults.weight_est_error, set:v=>D.faults.weight_est_error=v, fmt:v=>(v>0?'+':'')+v+' kg', hint:'Uçak ayar dosyasındaki ağırlık − gerçek'},
+  {id:'thrust', label:'Motor itkisi', type:'select', opts:[['-1','arrest boyunca tam gaz'],['0.5','0,5 s’de rölantiye'],['1','1 s’de rölantiye']], get:()=>String(D.ac.thrust_cut_time<0?-1:D.ac.thrust_cut_time), set:v=>D.ac.thrust_cut_time=parseFloat(v)},
+ ]],
+ ['Su türbini', [
+  {id:'kmax', label:'Türbin katsayısı k (taraf)', min:8, max:40, step:0.2, get:()=>D.twister.k_max, set:v=>D.twister.k_max=v, fmt:v=>v.toFixed(1), hint:'T = k · plaka · ω|ω|  (tam kapalı plaka)'},
+  {id:'plate', label:()=>'Plaka — ağırlık sınıfı '+wbin(), min:0.25, max:1, step:0.05, get:()=>D.sched.plate_by_weight[wbin()], set:v=>D.sched.plate_by_weight[wbin()]=v, fmt:v=>v.toFixed(2), hint:'WTC angajmandan önce bu konuma gelir'},
+  {id:'water', label:'Su kütlesi (taraf)', min:300, max:3000, step:50, get:()=>D.twister.water_mass, set:v=>D.twister.water_mass=v, fmt:v=>v+' kg', hint:'Ardışık inişte ısınmayı belirler'},
+ ]],
+ ['Motor ve güç sistemi', [
+  {id:'mtmax', label:'Motor tork limiti (taraf)', min:50, max:400, step:5, get:()=>D.motor.t_max/1e3, set:v=>{D.motor.t_max=v*1e3; D.motor.i_max=Math.max(1, v*1e3/D.motor.kt*(3750*60/220e3));}, fmt:v=>v+' kN·m', hint:'İnverter akım limiti torkla birlikte ölçeklenir'},
+  {id:'pcs', label:'DC bara', type:'select', opts:[['1','iki motor ortak bara'],['0','her motora ayrı bara']], get:()=>D.pcs.shared?'1':'0', set:v=>D.pcs.shared=v==='1'},
+  {id:'cbank', label:'Kondansatör bankası', min:0.3, max:4, step:0.1, get:()=>D.pcs.c_bank, set:v=>D.pcs.c_bank=v, fmt:v=>v.toFixed(1)+' F'},
+ ]],
+ ['Mekanik fren (BSC)', [
+  {id:'btmax', label:'Fren torku (taraf)', min:0, max:400, step:5, get:()=>D.brake.t_max/1e3, set:v=>D.brake.t_max=v*1e3, fmt:v=>v+' kN·m'},
+  {id:'btau', label:'Hidrolik gecikme', min:10, max:300, step:5, get:()=>D.brake.tau*1e3, set:v=>D.brake.tau=v/1e3, fmt:v=>v+' ms'},
+ ]],
+ ['Kontrol yazılımı', [
+  {id:'assist', label:()=>'Angajman desteği α — sınıf '+wbin(), min:0, max:1.2, step:0.05, get:()=>D.sched.assist_by_weight[wbin()], set:v=>D.sched.assist_by_weight[wbin()]=v, fmt:v=>v.toFixed(2), hint:'Motor yakalamanın başında mili hızlandırır'},
+  {id:'est', label:'Hız kestirimi', type:'select', opts:[['enc2','enkoder, iki aşamalı (esneme telafili)'],['enc1','enkoder, tek anlık örnek'],['oracle','gerçek değer (karşılaştırma)']], get:()=>D.ctrl.estimator==='oracle'?'oracle':(D.ctrl.stretch_comp?'enc2':'enc1'), set:v=>{D.ctrl.estimator=v==='oracle'?'oracle':'encoder'; D.ctrl.stretch_comp=v!=='enc1';}},
+  {id:'xsnap', label:'Kesin hız kestirimi', min:10, max:30, step:1, get:()=>D.ctrl.x_snap, set:v=>D.ctrl.x_snap=v, fmt:v=>v+' m travel'},
+  {id:'lat', label:'Taraf gerilimleri', type:'select', opts:[['equal','eşit gerilim'],['null','yanal kuvveti sıfırla']], get:()=>D.ctrl.lateral, set:v=>D.ctrl.lateral=v},
+  {id:'route', label:'Tork yönlendirme', type:'select', opts:[['1','motor önce, fazlası frene'],['0','fren yalnızca arızada']], get:()=>D.ctrl.brake_routing?'1':'0', set:v=>D.ctrl.brake_routing=v==='1'},
+  {id:'tdet', label:'Türbin arızası tanıma', type:'select', opts:[['1','var (su basıncı izleniyor)'],['0','yok']], get:()=>D.ctrl.twister_detect?'1':'0', set:v=>D.ctrl.twister_detect=v==='1'},
+ ]],
+ ['Arızalar', [
+  {id:'ft', label:'Arıza anı', min:0, max:2.5, step:0.05, get:()=>{const a=activeFaultTimes(); return a.length?a[0]:FAULT_T;}, set:v=>setFaultTimes(v), fmt:v=>v.toFixed(2)+' s'},
+  {id:'fpcs', label:'PCS (güç sistemi) kaybı', type:'select', opts:[['0','yok'],['1','var']], get:()=>D.faults.pcs_loss_time>=0?'1':'0', set:v=>D.faults.pcs_loss_time=v==='1'?FAULT_T:-1},
+  {id:'fmot', label:'Motor / inverter arızası', type:'select', opts:[['','yok'],['port','iskele'],['stbd','sancak']], get:()=>D.faults.motor_fail_time>=0?D.faults.motor_fail_side:'', set:v=>{ if(v){D.faults.motor_fail_side=v; D.faults.motor_fail_time=FAULT_T;} else D.faults.motor_fail_time=-1; }},
+  {id:'ftw', label:'Su türbini arızası', type:'select', opts:[['','yok'],['port','iskele'],['stbd','sancak']], get:()=>D.faults.twister_fail_time>=0?D.faults.twister_fail_side:'', set:v=>{ if(v){D.faults.twister_fail_side=v; D.faults.twister_fail_time=FAULT_T;} else D.faults.twister_fail_time=-1; }},
+  {id:'faec', label:'Ana kontrolcü (AEC) çökmesi', type:'select', opts:[['0','yok'],['1','var → BSC devralır']], get:()=>D.faults.aec_fail_time>=0?'1':'0', set:v=>D.faults.aec_fail_time=v==='1'?FAULT_T:-1},
+  {id:'fbrk', label:'Fren yok', type:'select', opts:[['','—'],['port','iskele'],['stbd','sancak']], get:()=>D.faults.brake_fail_side, set:v=>D.faults.brake_fail_side=v},
+ ]],
+];
+const CTL = {};
+function buildAside(){
+  const A = $('aside');
+  for (const [title, ctls] of GROUPS){
+    const g = document.createElement('div'); g.className='group';
+    g.innerHTML = '<h2>'+title+'</h2>';
+    for (const c of ctls){
+      CTL[c.id] = c;
+      const w = document.createElement('div'); w.className='ctl';
+      const lab = typeof c.label === 'function' ? '' : c.label;
+      if (c.type === 'select'){
+        w.innerHTML = '<label for="'+c.id+'"><span id="'+c.id+'_l">'+lab+'</span></label><select id="'+c.id+'">'+
+          c.opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select>';
+      } else {
+        w.innerHTML = '<label for="'+c.id+'"><span id="'+c.id+'_l">'+lab+'</span><span class="val" id="'+c.id+'_v"></span></label>'+
+          '<input type="range" id="'+c.id+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'">';
+      }
+      if (c.hint) w.innerHTML += '<div class="hint">'+c.hint+'</div>';
+      g.appendChild(w);
+    }
+    A.appendChild(g);
+  }
+  const g = document.createElement('div'); g.className='group';
+  g.innerHTML = '<h2>Tasarım dosyası</h2><div class="btnrow">'+
+    '<button class="pb" id="dl">JSON indir</button>'+
+    '<label class="pb" style="display:inline-block">JSON yükle<input type="file" id="ul" accept=".json,application/json" hidden></label>'+
+    '<button class="pb" id="rs">Varsayılan</button></div>'+
+    '<div class="hint" style="font-size:.68rem;color:var(--fg-faint);margin-top:6px">Python ile ortak biçim (<code>designs/*.json</code>). Kısmi dosya da olur: verilmeyen alanlar varsayılan kalır.</div>'+
+    '<div class="err" id="ulerr"></div>';
+  A.appendChild(g);
+  for (const id in CTL){
+    const el = $(id), c = CTL[id];
+    el.addEventListener(c.type==='select'?'change':'input', ()=>{
+      c.set(c.type==='select' ? el.value : parseFloat(el.value));
+      clearPreset(); schedule();
+    });
+  }
+  $('dl').onclick = ()=>{
+    const blob = new Blob([JSON.stringify(D, null, 2)+'\n'], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tasarim.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  };
+  $('ul').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then(txt => {
+      try {
+        const warn = [];
+        const nd = S.mergeDesign(S.defaultDesign(), JSON.parse(txt), warn);
+        S.validate(nd);
+        D = nd; clearPreset(); syncControls(); run(true);
+        $('ulerr').textContent = warn.length ? 'Bilinmeyen alanlar yok sayıldı: '+warn.join(', ') : '';
+      } catch(err){ $('ulerr').textContent = 'Yüklenemedi: '+err.message; }
+      e.target.value = '';
+    });
+  };
+  $('rs').onclick = ()=>applyPreset(0);
+}
+function syncControls(){
+  for (const id in CTL){
+    const c = CTL[id], el = $(id);
+    const v = c.get();
+    el.value = v;
+    if (typeof c.label === 'function') $(id+'_l').textContent = c.label();
+    const ve = $(id+'_v'); if (ve && c.fmt) ve.textContent = c.fmt(parseFloat(el.value));
+  }
+}
+
+// ============================================================ hazir durumlar
+const HAFIF = {weight_edges:[10000,14000,18000], plate_by_weight:[0.25,0.4,0.6,1.0], assist_by_weight:[1.0,0.9,0.7,0.3]};
+const PRESETS = [
+  ['Nominal', {}],
+  ['Kaçık angajman +4 m', {ac:{offset:4}}],
+  ['Hafif uçak 8 t @ 68 m/s', {ac:{mass:8000, entry_speed:68}}],
+  ['… hafif köşe tasarımıyla', {ac:{mass:8000, entry_speed:68}, sched:HAFIF}],
+  ['PCS kaybı — fren devrede', {faults:{pcs_loss_time:0.3}}],
+  ['PCS kaybı — fren yok', {faults:{pcs_loss_time:0.3}, brake:{t_max:0}}],
+  ['Türbin arızası — tanınmıyor', {faults:{twister_fail_time:0.3}, ctrl:{twister_detect:false}}],
+  ['AEC çökmesi → BSC', {faults:{aec_fail_time:0.5}}],
+  ['Ağırlık bilgisi −4000 kg', {ac:{mass:16000, entry_speed:68}, faults:{weight_est_error:-4000}}],
+  ['Tek anlık hız örneği', {ctrl:{stretch_comp:false}}],
+];
+function clearPreset(){ [...$('presets').children].forEach(b=>b.setAttribute('aria-pressed','false')); }
+function applyPreset(i){
+  D = S.mergeDesign(S.defaultDesign(), PRESETS[i][1]);
+  const a = activeFaultTimes(); FAULT_T = a.length ? a[0] : 0.3;
+  [...$('presets').children].forEach((b,k)=>b.setAttribute('aria-pressed', k===i));
+  syncControls(); run(true);
+}
+PRESETS.forEach(([name],i)=>{
+  const b = document.createElement('button');
+  b.className='preset'; b.textContent=name; b.setAttribute('aria-pressed', i===0);
+  b.onclick=()=>applyPreset(i); $('presets').appendChild(b);
+});
+
+// ============================================================ cizim yardimcilari
+function fit(cv){
+  const r = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 600;
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const h = parseInt(cv.dataset.h, 10);
+  if (cv.width !== Math.round(w*r) || cv.height !== Math.round(h*r)){ cv.width = Math.round(w*r); cv.height = Math.round(h*r); }
+  cv.style.height = h + 'px';
+  const g = cv.getContext('2d');
+  g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,w,h);
+  return {g, w, h};
+}
+function niceStep(v){
+  if (v <= 0) return 1;
+  const e = Math.pow(10, Math.floor(Math.log10(v))), m = v/e;
+  for (const c of [1,1.5,2,2.5,3,4,5,7.5,10]) if (m <= c + 1e-9) return c*e;
+  return 10*e;
+}
+function axisRange(lo, hi){
+  if (hi - lo < 1e-9) hi = lo + 1;
+  const step = niceStep((hi-lo)/4);
+  const a = Math.floor(lo/step)*step;
+  const n = Math.max(2, Math.ceil((hi-a)/step - 1e-9));
+  return {lo:a, step, n};
+}
+function chart(cv, o){
+  const {g,w,h} = fit(cv);
+  const ml=46, mr=10, mt=8, mb=22, pw=w-ml-mr, ph=h-mt-mb;
+  const xs = o.x, xmin = o.xmin||0, xmax = o.xmax || Math.max(1, xs[xs.length-1]||1);
+  let dmax=-Infinity, dmin=Infinity;
+  for (const s of o.series) for (const v of s.data){ if(v>dmax)dmax=v; if(v<dmin)dmin=v; }
+  if (!isFinite(dmax)){ dmax=1; dmin=0; }
+  for (const L of (o.lines||[])) dmax = Math.max(dmax, L.y);
+  const lo = o.ymin !== undefined ? Math.min(dmin, o.ymin) : (dmin >= 0 ? 0 : dmin);
+  const ax = axisRange(lo, dmax);
+  const ymin = ax.lo, ymax = ax.lo + ax.n*ax.step;
+  const X = v => ml + (v-xmin)/(xmax-xmin)*pw;
+  const Y = v => mt + ph - (v-ymin)/(ymax-ymin||1)*ph;
+  const dec = ax.step < 1 ? (ax.step < 0.1 ? 2 : 1) : 0;
+  g.font = '10px '+css('--font-mono'); g.strokeStyle = css('--line'); g.fillStyle = css('--fg-faint'); g.lineWidth = 1;
+  for (let k=0;k<=ax.n;k++){
+    const yv = ymin + ax.step*k, y = Math.round(Y(yv))+.5;
+    g.globalAlpha = Math.abs(yv) < 1e-9 ? 1 : .45;
+    g.beginPath(); g.moveTo(ml,y); g.lineTo(w-mr,y); g.stroke(); g.globalAlpha=1;
+    g.textAlign='right'; g.textBaseline='middle'; g.fillText(yv.toFixed(dec), ml-5, y);
+  }
+  g.textAlign='center'; g.textBaseline='top';
+  const xlw = g.measureText(o.xLabel).width;
+  for (let k=0;k<4;k++){ const xv = xmin + (xmax-xmin)*k/4; if (X(xv) + 14 < w-mr-xlw-6) g.fillText(xv.toFixed(xmax-xmin>20?0:1), X(xv), h-mb+5); }
+  g.textAlign='right'; g.fillText(o.xLabel, w-mr, h-mb+5);
+  for (const L of (o.lines||[])){
+    g.strokeStyle = L.color; g.setLineDash([4,3]); g.lineWidth=1;
+    g.beginPath(); const yl=Math.round(Y(L.y))+.5; g.moveTo(ml,yl); g.lineTo(w-mr,yl); g.stroke(); g.setLineDash([]);
+  }
+  for (const s of o.series){
+    g.strokeStyle = s.color; g.lineWidth = s.w || 1.8; if (s.dash) g.setLineDash(s.dash);
+    g.beginPath();
+    let started = false;
+    for (let k=0;k<xs.length;k++){
+      const v = s.data[k]; if (v === null || !isFinite(v)){ started=false; continue; }
+      const px=X(xs[k]), py=Y(v); started ? g.lineTo(px,py) : g.moveTo(px,py); started = true;
+    }
+    g.stroke(); g.setLineDash([]);
+    if (s.dots){ g.fillStyle = s.color; for (let k=0;k<xs.length;k++){ g.beginPath(); g.arc(X(xs[k]), Y(s.data[k]), 2.5, 0, 7); g.fill(); } }
+  }
+  if (o.cursor !== undefined){
+    g.strokeStyle = css('--fg-dim'); g.globalAlpha=.5; g.lineWidth=1;
+    g.beginPath(); const cx=Math.round(X(o.cursor))+.5; g.moveTo(cx,mt); g.lineTo(cx,mt+ph); g.stroke(); g.globalAlpha=1;
+  }
+  return {X,Y};
+}
+
+// ============================================================ guverte
+function drawDeck(res, i){
+  const {g,w,h} = fit($('deck'));
+  const tr = res.trace, B = D.deck.half_span, y0 = D.ac.offset;
+  const xmaxm = Math.max(115, Math.ceil((res.metrics.runout+12)/10)*10);
+  const ml=64, mr=12, mt=10, mb=24, pw=w-ml-mr, ph=h-mt-mb;
+  const X = m => ml + m/xmaxm*pw;
+  const ys = B + 3;
+  const Y = m => mt + ph/2 - m*(ph/2)/ys;
+  g.fillStyle = css('--deck'); g.fillRect(X(-3), Y(ys), X(xmaxm)-X(-3), Y(-ys)-Y(ys));
+  g.strokeStyle = css('--deck-mark'); g.lineWidth=2; g.setLineDash([14,11]);
+  g.beginPath(); g.moveTo(X(-3),Y(0)); g.lineTo(X(xmaxm),Y(0)); g.stroke(); g.setLineDash([]);
+  g.font='10px '+css('--font-mono'); g.textAlign='center'; g.textBaseline='top';
+  for (let m=0;m<=xmaxm;m+=10){
+    g.strokeStyle=css('--deck-mark'); g.globalAlpha=.55; g.lineWidth=1;
+    g.beginPath(); g.moveTo(Math.round(X(m))+.5, Y(-ys)); g.lineTo(Math.round(X(m))+.5, Y(-ys)-7); g.stroke();
+    g.globalAlpha=1; g.fillStyle=css('--fg-faint');
+    if (X(m) < w-mr-58) g.fillText(m, X(m), h-mb+5);
+  }
+  g.textAlign='right'; g.fillText('travel [m]', w-mr, h-mb+5);
+  const mark = (m,color,label,top)=>{
+    g.strokeStyle=color; g.lineWidth=1.5; g.setLineDash([5,4]);
+    g.beginPath(); g.moveTo(X(m), Y(ys)); g.lineTo(X(m), Y(-ys)); g.stroke(); g.setLineDash([]);
+    g.fillStyle=color; g.textBaseline='top';
+    const near = X(m) > w-mr-90; g.textAlign = near ? 'right' : 'left';
+    g.fillText(label, near ? X(m)-4 : X(m)+4, top ? Y(ys)+3 : Y(-ys)-14);
+  };
+  mark(res.metrics.runout_target, css('--accent'), 'hedef '+fmt(res.metrics.runout_target,0)+' m', true);
+  mark(D.limits.max_runout, css('--bad'), 'limit '+fmt(D.limits.max_runout,0)+' m', false);
+  // kestirim anlari
+  res.marks.forEach((mk, j)=>{
+    const xm = mk[2];
+    g.fillStyle = css('--motor'); g.strokeStyle = css('--motor'); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X(xm), Y(ys)); g.lineTo(X(xm)-4, Y(ys)+7); g.lineTo(X(xm)+4, Y(ys)+7); g.closePath(); g.fill();
+    g.textAlign = 'left'; g.textBaseline='top';
+    g.fillText(mk[1]==='snap'?'v₀ geçici':'v₀ kesin', X(xm) + 6, Y(ys) + (j === 0 ? 11 : 2));
+  });
+  // makaralar ve taraf adlari
+  const x = tr.x[i], tp = tr.ten_p[i], tsb = tr.ten_s[i];
+  g.textAlign='right'; g.textBaseline='middle';
+  for (const [lab, yy, T, col] of [['İSKELE', B, tp, css('--port')], ['SANCAK', -B, tsb, css('--stbd')]]){
+    g.fillStyle = col; g.font='600 10px '+css('--font-ui'); g.fillText(lab, ml-10, Y(yy)-7);
+    g.font='10px '+css('--font-mono'); g.fillText(fmt(T/1e3,0)+' kN', ml-10, Y(yy)+7);
+  }
+  const lw = T => 1 + Math.min(6, T/120e3);
+  g.lineCap='round';
+  g.strokeStyle = css('--port'); g.lineWidth = lw(tp);
+  g.beginPath(); g.moveTo(X(0), Y(B)); g.lineTo(X(x), Y(y0)); g.stroke();
+  g.strokeStyle = css('--stbd'); g.lineWidth = lw(tsb);
+  g.beginPath(); g.moveTo(X(0), Y(-B)); g.lineTo(X(x), Y(y0)); g.stroke();
+  g.fillStyle = css('--fg');
+  for (const s of [B,-B]){ g.beginPath(); g.arc(X(0), Y(s), 5, 0, 7); g.fill(); }
+  // iz ve ucak
+  g.strokeStyle = css('--fg-faint'); g.globalAlpha=.45; g.lineWidth=1;
+  g.beginPath(); g.moveTo(X(-3), Y(y0)); g.lineTo(X(x), Y(y0)); g.stroke(); g.globalAlpha=1;
+  g.save(); g.translate(X(x), Y(y0)); g.fillStyle = css('--fg');
+  g.beginPath(); g.moveTo(14,0); g.lineTo(-8,5); g.lineTo(-10,0); g.lineTo(-8,-5); g.closePath(); g.fill();
+  g.fillRect(-4,-15,4,30); g.fillRect(-10,-8,3,16);
+  g.restore();
+  // yanal kuvvet oku
+  const lat = tr.lateral[i];
+  if (Math.abs(lat) > 5e3){
+    const L = Math.min(40, Math.abs(lat)/8e3)*Math.sign(lat);
+    g.strokeStyle = css('--bad'); g.fillStyle = css('--bad'); g.lineWidth = 2;
+    const ax = X(x)-22, ay = Y(y0);
+    g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, ay - L); g.stroke();
+    g.beginPath(); g.moveTo(ax, ay-L-Math.sign(L)*6); g.lineTo(ax-4, ay-L); g.lineTo(ax+4, ay-L); g.closePath(); g.fill();
+    g.textAlign='right'; g.textBaseline='middle'; g.fillText('yanal '+fmt(Math.abs(lat)/1e3,0)+' kN', ax-6, ay-L/2);
+  }
+}
+
+// ============================================================ iki mil
+function drawShafts(res, i){
+  const {g,w,h} = fit($('shafts'));
+  const tr = res.trace;
+  const sc = Math.max(250e3, D.motor.t_max, D.brake.t_max, res.sizing.twister_torque_kNm*1e3) * 1.05;
+  const ml=150, mr=110, pw=w-ml-mr, zero = ml + pw*0.32;
+  const X = v => zero + v/sc*(pw*0.68);
+  const rows = [['İskele', 'p', css('--port'), 0], ['Sancak', 's', css('--stbd'), 1]];
+  const rh = h/2;
+  g.font='10px '+css('--font-mono');
+  for (const [name, sfx, col, r] of rows){
+    const y0 = r*rh + 8;
+    const vals = [['türbin', tr['twt_'+sfx][i], css('--twister')], ['motor', tr['tmot_'+sfx][i], css('--motor')], ['fren', tr['tbr_'+sfx][i], css('--brake')]];
+    g.fillStyle = col; g.font='600 12px '+css('--font-ui'); g.textAlign='left'; g.textBaseline='top';
+    g.fillText(name+' mili', 0, y0);
+    g.font='10px '+css('--font-mono'); g.fillStyle = css('--fg-dim');
+    const wv = tr['w_'+sfx][i];
+    g.fillText(fmt(wv*60/(2*Math.PI),0)+' rpm', 0, y0+18);
+    g.fillText('halat '+fmt(tr['ten_'+sfx][i]/1e3,0)+' kN', 0, y0+32);
+    const bh = (rh-20)/3;
+    vals.forEach(([lab, v, c], k)=>{
+      const yy = y0 + k*bh;
+      g.fillStyle = css('--surface-2'); g.fillRect(ml, yy+2, pw, bh-5);
+      g.fillStyle = c; const a = X(0), b = X(v); g.fillRect(Math.min(a,b), yy+2, Math.abs(b-a), bh-5);
+      g.fillStyle = css('--fg-faint'); g.textAlign='right'; g.textBaseline='middle'; g.fillText(lab, ml-6, yy+bh/2);
+      g.fillStyle = css('--fg'); g.textAlign='left'; g.fillText((v/1e3).toFixed(0)+' kN·m', w-mr+6, yy+bh/2);
+    });
+    g.strokeStyle = css('--fg-faint'); g.lineWidth=1;
+    g.beginPath(); g.moveTo(Math.round(X(0))+.5, y0); g.lineTo(Math.round(X(0))+.5, y0+rh-16); g.stroke();
+    // limit cizgileri
+    g.setLineDash([3,3]); g.strokeStyle = css('--motor'); g.globalAlpha=.6;
+    for (const lim of [D.motor.t_max, -D.motor.t_max]){ const lx=Math.round(X(lim))+.5; if (lx>ml && lx<ml+pw){ g.beginPath(); g.moveTo(lx, y0+bh); g.lineTo(lx, y0+2*bh-3); g.stroke(); } }
+    g.setLineDash([]); g.globalAlpha=1;
+  }
+}
+
+// ============================================================ olay seridi
+function drawStrip(res){
+  const {g,w,h} = fit($('strip'));
+  const tr = res.trace, tmax = Math.max(0.1, tr.t[tr.t.length-1] || 0.1);
+  const ml=118, mr=10, mt=4, mb=20, pw=w-ml-mr;
+  const X = t => ml + Math.min(1, t/tmax)*pw;
+  const rows = ['arıza', 'BSC sürüyor', 'fren devrede', 'kestirim'];
+  const rh = (h-mt-mb)/rows.length;
+  g.font='10px '+css('--font-mono'); g.textBaseline='middle';
+  rows.forEach((lab,i)=>{
+    const y = mt + i*rh;
+    g.fillStyle = css('--surface-2'); g.fillRect(ml, y+2, pw, rh-4);
+    g.fillStyle = css('--fg-faint'); g.textAlign='right'; g.fillText(lab, ml-6, y+rh/2);
+  });
+  const LBL = {PCS_KAYBI:'PCS', AEC_COKTU:'AEC', MOTOR_ARIZASI_port:'motor İ', MOTOR_ARIZASI_stbd:'motor S', TURBIN_ARIZASI_port:'türbin İ', TURBIN_ARIZASI_stbd:'türbin S'};
+  g.textAlign='left';
+  for (const [t, n] of res.events){
+    if (n === 'BSC_DEVRALDI') continue;
+    g.fillStyle = css('--bad'); g.fillRect(X(t)-1, mt+2, 2.5, rh-4);
+    g.fillStyle = css('--fg'); g.fillText(LBL[n]||n, X(t)+4, mt+rh/2);
+  }
+  const band = (row, arr, color) => {
+    g.fillStyle = color;
+    let a = null;
+    for (let k=0;k<arr.length;k++){
+      if (arr[k] && a===null) a = tr.t[k];
+      if ((!arr[k] || k===arr.length-1) && a!==null){ g.fillRect(X(a), mt+row*rh+2, Math.max(1.5, X(tr.t[k])-X(a)), rh-4); a=null; }
+    }
+  };
+  band(1, tr.bsc, css('--warn'));
+  band(2, tr.tbr_p.map((v,k)=>v>2e3 || tr.tbr_s[k]>2e3), css('--brake'));
+  for (const mk of res.marks){ g.fillStyle = css('--motor'); g.fillRect(X(mk[0])-1, mt+3*rh+2, 2.5, rh-4); }
+  if (res.marks.length){
+    const last = res.marks[res.marks.length-1];
+    const lbl = 'v₀ ' + res.marks.map(mk=>(mk[1]==='snap'?'geçici ':'kesin ')+fmt(mk[3],1)).join(' → ') + ' m/s';
+    g.fillStyle = css('--fg'); g.textAlign='left'; g.fillText(lbl, X(last[0])+6, mt+3*rh+rh/2);
+  }
+  g.fillStyle = css('--fg-faint'); g.textAlign='center'; g.textBaseline='top';
+  for (let k=0;k<4;k++){ const tv = tmax*k/4; g.fillText(tv.toFixed(1), X(tv), h-mb+4); }
+  g.textAlign='right'; g.fillText('t [s]', w-mr, h-mb+4);
+}
+
+// ============================================================ sonuc
+const SZ = [
+  ['motor_torque_brake_kNm','Motor torku, frenleme','kN·m',0],
+  ['motor_torque_assist_kNm','Motor torku, motorlama/destek','kN·m',0],
+  ['motor_power_regen_MW','Motor gücü, rejeneratif','MW',1],
+  ['motor_power_motoring_MW','Motor gücü, motorlama','MW',1],
+  ['motor_current_A','Motor akımı','A',0],
+  ['brake_torque_kNm','Fren torku','kN·m',0],
+  ['brake_energy_MJ','Fren enerjisi (taraf)','MJ',2],
+  ['twister_torque_kNm','Türbin torku','kN·m',0],
+  ['twister_energy_MJ','Türbin enerjisi (taraf)','MJ',1],
+  ['shaft_speed_rpm','Mil hızı','rpm',0],
+  ['chopper_power_MW','Enerji boşaltma gücü','MW',1],
+  ['chopper_energy_MJ','Enerji boşaltma enerjisi','MJ',1],
+  ['cable_tension_kN','Halat gerilimi (taraf)','kN',0],
+  ['vbus_max_V','DC bara tepe','V',0],
+  ['payout_m','Halat boşaltımı (taraf)','m',1],
+];
+function paint(res){
+  const m = res.metrics, L = D.limits;
+  $('verdict').textContent = res.ok ? 'GEÇTİ' : 'KALDI';
+  $('verdict').className = 'vbadge ' + (res.ok ? 'pass' : 'fail');
+  const checks = [
+    ['Kaçış', m.runout, L.max_runout, 'm', 1],
+    ['Tepe yavaşlama', m.peak_g, L.peak_g, 'g', 2],
+    ['Kanca yükü', m.peak_hook_load/1e3, L.peak_hook_load/1e3, 'kN', 0],
+    ['Halat gerilimi', m.peak_tension/1e3, L.peak_tension/1e3, 'kN', 0],
+    ['Hız izleme RMS', m.track_rms, L.track_rms, 'm/s', 2],
+    ['DC bara', m.vbus_max, L.v_bus_max, 'V', 0],
+  ];
+  $('checks').innerHTML = (m.stopped ? '' : '<div class="check no"><div class="cl">Durma</div><div class="cv">durmadı</div></div>') +
+    checks.map(([lab,v,lim,u,d])=>'<div class="check '+(v<=lim?'ok':'no')+'"><div class="cl">'+lab+'</div><div class="cv">'+v.toFixed(d)+' '+u+' <span class="lim">/ '+lim.toFixed(d)+'</span></div></div>').join('');
+  const dv = m.v0_est - D.ac.entry_speed, dy = m.y0_est - D.ac.offset;
+  $('estnote').innerHTML = (m.stopped ? 'Uçak <b>'+fmt(m.runout)+' m</b>’de, t = '+fmt(m.t_stop,2)+' s’de durdu. ' :
+      '<b>Uçak '+fmt(D.t_max,0)+' s içinde durmadı</b>; gösterilen kaçış kesilmiş bir değer. ') +
+    'Kestirim: temas hızı <b>'+fmt(m.v0_est,2)+' m/s</b> (gerçek '+fmt(D.ac.entry_speed,1)+', hata '+(dv>=0?'+':'')+fmt(dv,2)+'), kaçıklık <b>'+fmt(m.y0_est,2)+' m</b> (gerçek '+fmt(D.ac.offset,1)+'). '+
+    'Sınıf (ağırlık, hız) = ('+m.weight_bin+', '+m.speed_bin+') → plaka '+fmt(m.plate,2)+', destek α '+fmt(m.assist,2)+', hedef kaçış '+fmt(m.runout_target,0)+' m.';
+  const tk = res.tasks;
+  const EVT = {PCS_KAYBI:'PCS kaybı', AEC_COKTU:'AEC çöktü', BSC_DEVRALDI:'BSC devraldı', MOTOR_ARIZASI_port:'iskele motoru arızası', MOTOR_ARIZASI_stbd:'sancak motoru arızası', TURBIN_ARIZASI_port:'iskele türbini arızası', TURBIN_ARIZASI_stbd:'sancak türbini arızası'};
+  $('evnote').innerHTML = (res.events.length ? res.events.map(([t,n])=>(EVT[n]||n)+' @ '+fmt(t,3)+' s').join(' · ')+'. ' : 'Arıza yok. ') +
+    'Görevler: AEC '+tk.aec.releases+' kez, BSC '+(m.bsc_active?'<b>devraldı</b>':'sıcak yedekte')+', kaçırılan son tarih '+Object.values(tk).reduce((s,x)=>s+x.deadline_misses,0)+'.';
+
+  const tr = res.trace;
+  chart($('c_v'), {x:tr.x, xLabel:'travel [m]', series:[
+    {data:tr.v_ref, color:css('--fg-faint'), w:1.4, dash:[5,4]},
+    {data:tr.v_est, color:css('--motor'), w:1.2},
+    {data:tr.v, color:css('--accent')}]});
+  chart($('c_h'), {x:tr.x, xLabel:'travel [m]', lines:[{y:L.peak_hook_load/1e3, color:css('--bad')}], series:[
+    {data:tr.ten_p.map(v=>v/1e3), color:css('--port'), w:1.3},
+    {data:tr.ten_s.map(v=>v/1e3), color:css('--stbd'), w:1.3},
+    {data:tr.hook.map(v=>v/1e3), color:css('--fg')}]});
+  for (const [id, s] of [['c_tp','p'],['c_ts','s']])
+    chart($(id), {x:tr.x, xLabel:'travel [m]', series:[
+      {data:tr['twt_'+s].map(v=>v/1e3), color:css('--twister')},
+      {data:tr['tmot_'+s].map(v=>v/1e3), color:css('--motor')},
+      {data:tr['tbr_'+s].map(v=>v/1e3), color:css('--brake')}]});
+  chart($('c_g'), {x:tr.x, xLabel:'travel [m]', lines:[{y:L.peak_g, color:css('--bad')}], series:[{data:tr.g, color:css('--accent')}]});
+  chart($('c_b'), {x:tr.t, xLabel:'t [s]', ymin:Math.min(6000, D.pcs.v_nom-300), lines:[{y:D.pcs.v_chop, color:css('--warn')},{y:L.v_bus_max, color:css('--bad')}], series:[{data:tr.vbus, color:css('--bus')}]});
+  drawStrip(res);
+
+  const e = res.energy, sh = e.shares;
+  const parts = [['türbin', sh.E_wt, css('--twister')], ['motor', sh.E_mot, css('--motor')], ['fren', sh.E_brake, css('--brake')],
+                 ['sürtünme', sh.E_fric, css('--fg-dim')], ['halat/yuvarlanma', sh.E_damp + sh.E_roll, css('--fg-faint')]];
+  $('ebar').innerHTML = parts.map(([n,v,c])=>'<span title="'+n+' %'+(100*v).toFixed(1)+'" style="background:'+c+';width:'+Math.max(0,100*v).toFixed(2)+'%">'+(v>0.09?(n+' %'+(100*v).toFixed(0)):'')+'</span>').join('');
+  $('enote').innerHTML = 'Giriş kinetik enerjisi <b>'+fmt(e.ke0/1e6,1)+' MJ</b> + itki işi '+fmt(e.E_thrust/1e6,1)+' MJ. Motorun geri kazandığının '+
+    fmt(e.E_chop/1e6,1)+' MJ’ü enerji boşaltma direncinde yakıldı. Enerji denge hatası %'+(100*e.balance_err).toFixed(4)+'.';
+
+  const ct = S.cycleTime(D, res);
+  const CP = [['arrest','arrest',css('--accent')],['release','kanca bırakma',css('--fg-faint')],['retract','geri sarma',css('--twister')],
+              ['plate_wait','plaka',css('--motor')],['ready','hazır kontrolü',css('--fg-dim')],['comm_retry','iletişim',css('--bad')]];
+  const full = Math.max(ct.total, D.cycle.requirement);
+  $('cbar').innerHTML = CP.map(([k,n,c])=>{ const v=ct.parts[k]; const pc=100*v/full; return pc<=0?'':'<span title="'+n+' '+v.toFixed(1)+' s" style="background:'+c+';width:'+pc.toFixed(2)+'%">'+(pc>9?n+' '+v.toFixed(0):'')+'</span>'; }).join('') +
+    (ct.total < full ? '<span style="background:transparent;flex:1"></span>' : '');
+  $('cnote').innerHTML = 'Bir sonraki uçağa hazır olma: <b>'+fmt(ct.total,1)+' s</b> (eşik '+fmt(D.cycle.requirement,0)+' s) → '+
+    (ct.total <= D.cycle.requirement ? '<span style="color:var(--ok)">yetişiyor</span>' : '<span style="color:var(--bad)">eşik aşıldı</span>')+
+    '. Geri sarma '+fmt(ct.retract.v,1)+' m/s, '+fmt(ct.retract.torque/1e3,1)+' kN·m.';
+
+  $('sizing').innerHTML = '<tr><th>büyüklük</th><th style="text-align:right">tepe</th><th style="text-align:right">limit</th></tr>' + SZ.map(([k,lab,u,d])=>{
+    let lim = '';
+    if (k==='motor_torque_brake_kNm' || k==='motor_torque_assist_kNm') lim = fmt(D.motor.t_max/1e3,0);
+    if (k==='brake_torque_kNm') lim = fmt(D.brake.t_max/1e3,0);
+    if (k==='cable_tension_kN') lim = fmt(L.peak_tension/1e3,0);
+    if (k==='vbus_max_V') lim = fmt(L.v_bus_max,0);
+    if (k==='motor_current_A') lim = fmt(D.motor.i_max,0);
+    const v = res.sizing[k];
+    const atLim = lim && v >= parseFloat(lim)*0.995;
+    return '<tr><td>'+lab+'</td><td class="n"'+(atLim?' style="color:var(--warn);font-weight:600"':'')+'>'+v.toFixed(d)+' '+u+'</td><td class="n" style="color:var(--fg-faint)">'+(lim?lim+' '+u:'')+'</td></tr>';
+  }).join('');
+}
+
+// ============================================================ oynatma
+let RES = null, idx = 0, playing = false, lastWall = 0;
+const SPEEDS = [0.1, 0.25, 0.5, 1]; let spdI = 1;
+function telemetry(){
+  const tr = RES.trace, i = idx;
+  const est = tr.snap[i] === 2 ? 'kesin' : tr.snap[i] === 1 ? 'geçici' : 'bekliyor';
+  const rows = [
+    ['t', fmt(tr.t[i],2)+' s'], ['travel', fmt(tr.x[i],1)+' m'], ['hız', fmt(tr.v[i],1)+' m/s'],
+    ['referans', fmt(tr.v_ref[i],1)+' m/s'], ['kestirilen', fmt(tr.v_est[i],1)+' m/s'],
+    ['yavaşlama', fmt(tr.g[i],2)+' g'], ['kanca yükü', fmt(tr.hook[i]/1e3,0)+' kN'],
+    ['yanal kuvvet', fmt(Math.abs(tr.lateral[i])/1e3,0)+' kN'], ['DC bara', fmt(tr.vbus[i],0)+' V'],
+    ['kontrolcü', tr.bsc[i] ? 'BSC' : 'AEC'], ['v₀ kestirimi', est],
+  ];
+  $('tele').innerHTML = rows.map(([k,v])=>'<div><div class="k">'+k+'</div><div class="v"'+(k==='kontrolcü'&&tr.bsc[i]?' style="color:var(--warn)"':'')+'>'+v+'</div></div>').join('');
+}
+function seek(i){
+  const n = RES.trace.t.length;
+  idx = Math.max(0, Math.min(n-1, i));
+  $('scrub').value = n > 1 ? Math.round(idx/(n-1)*1000) : 0;
+  drawDeck(RES, idx); drawShafts(RES, idx); telemetry();
+}
+function tick(now){
+  if (!playing) return;
+  const dtw = Math.min(0.1, (now-lastWall)/1000); lastWall = now;
+  const tr = RES.trace, tNow = tr.t[idx] + dtw*SPEEDS[spdI];
+  let i = idx; while (i < tr.t.length-1 && tr.t[i] < tNow) i++;
+  seek(i);
+  if (i >= tr.t.length-1){ playing = false; $('play').textContent = '↻ Baştan'; return; }
+  requestAnimationFrame(tick);
+}
+$('play').onclick = ()=>{
+  if (playing){ playing=false; $('play').textContent='▶ Oynat'; return; }
+  if (idx >= RES.trace.t.length-1) seek(0);
+  playing = true; $('play').textContent='❚❚ Durdur'; lastWall = performance.now(); requestAnimationFrame(tick);
+};
+$('spd').onclick = ()=>{ spdI = (spdI+1)%SPEEDS.length; $('spd').textContent = SPEEDS[spdI]+'×'; };
+$('scrub').oninput = e => { playing=false; $('play').textContent='▶ Oynat'; seek(Math.round(e.target.value/1000*(RES.trace.t.length-1))); };
+
+// ============================================================ kosu
+let pending = false;
+function run(autoplay){
+  const t0 = performance.now();
+  try { RES = S.simulate(D, 10); }
+  catch(err){ $('runtime').textContent = 'hata: '+err.message; return; }
+  $('runtime').textContent = RES.trace.t.length + ' nokta · ' + (performance.now()-t0).toFixed(0) + ' ms';
+  paint(RES); seek(0);
+  playing = false; $('play').textContent='▶ Oynat';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (autoplay && !reduce){ playing = true; $('play').textContent='❚❚ Durdur'; lastWall=performance.now(); requestAnimationFrame(tick); }
+  markEnvSel();
+}
+function schedule(){
+  syncControls();
+  if (pending) return; pending = true;
+  requestAnimationFrame(()=>{ pending=false; run(false); });
+}
+
+// ============================================================ tasarim calismalari
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected', x===b));
+  document.querySelectorAll('[data-pane]').forEach(p=>p.hidden = p.dataset.pane !== b.dataset.tab);
+  if (b.dataset.tab === 'rec' && REC.rows.length) drawRec();
+});
+// Uzun calismalar parca parca kosar; sayfa donmaz. Yeni bir calisma eskisini iptal eder.
+function chunked(items, fn, done, progEl, label){
+  const token = {stop:false};
+  let k = 0;
+  const step = ()=>{
+    if (token.stop) return;
+    const t0 = performance.now();
+    while (k < items.length && performance.now()-t0 < 40){ fn(items[k], k); k++; }
+    progEl.textContent = label+' '+k+'/'+items.length;
+    if (k < items.length) setTimeout(step, 0); else { progEl.textContent = 'bitti: '+items.length; done(); }
+  };
+  setTimeout(step, 0);
+  return token;
+}
+
+const ENV = {masses:[], speeds:[], cells:{}, token:null, design:null};
+for (let m=8000; m<=26000; m+=2000) ENV.masses.push(m);
+for (let v=50; v<=80; v+=2) ENV.speeds.push(v);
+function envColor(c){
+  if (!c) return '';
+  if (c.ok) return css('--ok');
+  return c.fail.includes('durmadi') || c.fail.includes('runout') ? css('--bad') : 'color-mix(in srgb, '+css('--bad')+' 70%, '+css('--warn')+')';
+}
+function envVal(c){
+  const k = $('env_metric').value, m = c.metrics;
+  if (k==='peak_hook_load') return (m.peak_hook_load/1e3).toFixed(0);
+  if (k==='peak_g') return m.peak_g.toFixed(2);
+  if (k==='track_rms') return m.track_rms.toFixed(1);
+  if (k==='v0err') return (m.v0_est - c.speed >= 0 ? '+' : '')+(m.v0_est - c.speed).toFixed(1);
+  return m.runout.toFixed(0);
+}
+function drawEnv(){
+  const G = $('env_grid');
+  const cols = ENV.speeds.length;
+  let html = '<div class="heat" style="grid-template-columns:54px repeat('+cols+',minmax(0,1fr))"><div class="h">t \\ m/s</div>'+ENV.speeds.map(v=>'<div class="h">'+v+'</div>').join('');
+  for (const m of [...ENV.masses].reverse()){
+    html += '<div class="rh">'+(m/1000)+' t</div>';
+    for (const v of ENV.speeds){
+      const c = ENV.cells[m+'_'+v];
+      html += c ? '<div class="c" data-m="'+m+'" data-v="'+v+'" style="background:'+envColor(c)+'" title="'+(m/1000)+' t, '+v+' m/s: '+(c.ok?'geçti':'kaldı — '+c.fail.join(', '))+'\nkaçış '+c.metrics.runout.toFixed(1)+' m, '+c.metrics.peak_g.toFixed(2)+' g, RMS '+c.metrics.track_rms.toFixed(2)+'">'+envVal(c)+'</div>'
+               : '<div class="c pending">·</div>';
+    }
+  }
+  G.innerHTML = html + '</div>';
+  G.querySelectorAll('.c[data-m]').forEach(el=>el.onclick=()=>{
+    if (ENV.design) D = S.mergeDesign(ENV.design, {});
+    D.ac.mass = +el.dataset.m; D.ac.entry_speed = +el.dataset.v;
+    clearPreset(); syncControls(); run(true);
+    $('deck').scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  markEnvSel();
+}
+function markEnvSel(){
+  document.querySelectorAll('#env_grid .c[data-m]').forEach(el=>el.classList.toggle('sel', +el.dataset.m===D.ac.mass && +el.dataset.v===D.ac.entry_speed));
+}
+$('env_metric').onchange = drawEnv;
+$('env_run').onclick = ()=>{
+  if (ENV.token) ENV.token.stop = true;
+  ENV.cells = {}; ENV.design = S.mergeDesign(D, {}); drawEnv(); $('env_sizing').innerHTML='';
+  const items = []; for (const m of ENV.masses) for (const v of ENV.speeds) items.push([m,v]);
+  const base = ENV.design;
+  let lastDraw = 0;
+  ENV.token = chunked(items, ([m,v])=>{
+    const d = S.mergeDesign(base, {ac:{mass:m, entry_speed:v}});
+    const r = S.simulate(d);
+    ENV.cells[m+'_'+v] = {ok:r.ok, fail:r.fail_reasons, metrics:r.metrics, sizing:r.sizing, speed:v, mass:m};
+    if (performance.now()-lastDraw > 250){ drawEnv(); lastDraw = performance.now(); }
+  }, ()=>{ drawEnv(); envSizing(); }, $('env_prog'), 'hesaplanıyor');
+};
+function envSizing(){
+  const cells = Object.values(ENV.cells);
+  const nOk = cells.filter(c=>c.ok).length;
+  const reasons = {};
+  for (const c of cells) for (const f of c.fail) reasons[f] = (reasons[f]||0)+1;
+  let html = '<p class="note" style="margin:12px 0 8px"><b>'+nOk+' / '+cells.length+'</b> nokta geçti (kaçıklık '+fmt(ENV.design.ac.offset,1)+' m).'+
+    (Object.keys(reasons).length ? ' Kalma nedenleri: '+Object.entries(reasons).map(([k,v])=>k+' '+v).join(', ')+'.' : '')+
+    ' Aşağıda zarfın tamamında her büyüklüğün en büyüğü — donanım bu değerlere göre seçilmeli.</p><table><tr><th>büyüklük</th><th style="text-align:right">en büyük</th><th>nerede</th></tr>';
+  for (const [k,lab,u,d] of SZ){
+    let best = null; for (const c of cells) if (!best || c.sizing[k] > best.sizing[k]) best = c;
+    html += '<tr><td>'+lab+'</td><td class="n">'+best.sizing[k].toFixed(d)+' '+u+'</td><td>'+(best.mass/1000)+' t, '+best.speed+' m/s</td></tr>';
+  }
+  $('env_sizing').innerHTML = html + '</table>';
+}
+
+let FLT_TOKEN = null;
+$('flt_run').onclick = ()=>{
+  if (FLT_TOKEN) FLT_TOKEN.stop = true;
+  const base = S.mergeDesign(D, {faults:{pcs_loss_time:-1, motor_fail_time:-1, twister_fail_time:-1, aec_fail_time:-1, brake_fail_side:'', weight_est_error:0}, ctrl:{twister_detect:true}});
+  const rows = [];
+  const T = $('flt_table');
+  const head = '<tr><th>arıza ('+(base.ac.mass/1000)+' t, '+base.ac.entry_speed+' m/s, '+fmt(base.ac.offset,1)+' m)</th><th>sonuç</th><th style="text-align:right">kaçış</th><th style="text-align:right">tepe g</th><th style="text-align:right">RMS</th><th style="text-align:right">fren</th><th></th></tr>';
+  const render = ()=>{ T.innerHTML = head + rows.map((r,k)=>'<tr><td>'+r.name+'</td><td class="'+(r.ok?'okc':'noc')+'">'+(r.ok?'GEÇTİ':'KALDI: '+r.fail.join(', '))+'</td><td class="n">'+r.m.runout.toFixed(1)+' m</td><td class="n">'+r.m.peak_g.toFixed(2)+'</td><td class="n">'+r.m.track_rms.toFixed(2)+'</td><td class="n">'+r.s.brake_torque_kNm.toFixed(0)+' kN·m</td><td><button class="pb" data-k="'+k+'" style="padding:2px 8px">aç</button></td></tr>').join('');
+    T.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{ D = S.mergeDesign(base, S.FAULTS[+b.dataset.k][1]); const a=activeFaultTimes(); FAULT_T=a.length?a[0]:0.3; clearPreset(); syncControls(); run(true); $('deck').scrollIntoView({behavior:'smooth', block:'center'}); }); };
+  FLT_TOKEN = chunked(S.FAULTS, ([name, patch])=>{
+    const r = S.simulate(S.mergeDesign(base, patch));
+    rows.push({name, ok:r.ok, fail:r.fail_reasons, m:r.metrics, s:r.sizing}); render();
+  }, ()=>{}, $('flt_prog'), 'koşuluyor');
+};
+
+const REC = {rows:[], token:null, design:null, interval:45};
+function drawRec(){
+  const rows = REC.rows; if (!rows.length) return;
+  const xs = rows.map(r=>r.i);
+  const tmaxC = REC.design.twister.t_max;
+  chart($('rec_chart'), {x:xs, xmin:0, xmax:Math.max(...xs)+1, xLabel:'uçak #',
+    lines:[{y:REC.design.cycle.requirement, color:css('--warn')},{y:tmaxC, color:css('--brake')}],
+    series:[{data:rows.map(r=>r.cycle), color:css('--accent'), dots:true, w:1.4},
+            {data:rows.map(r=>r.temp_peak), color:css('--twister'), w:1.6}]});
+}
+$('rec_run').onclick = ()=>{
+  if (REC.token) REC.token.stop = true;
+  const n = +$('rec_n').value, interval = +$('rec_int').value;
+  REC.design = S.mergeDesign(D, {}); REC.interval = interval; REC.rows = [];
+  const gen = S.recoverySteps(REC.design, n, interval);
+  const items = Array.from({length:n}, (_,i)=>i);
+  REC.token = chunked(items, ()=>{ REC.rows.push(gen.next().value); drawRec(); }, ()=>{
+    const s = S.recoverySummary(REC.design, REC.rows, interval);
+    const bad = REC.rows.filter(r=>!r.ok);
+    $('rec_note').innerHTML = '<b>'+(s.all_ok?'Hepsi geçti':bad.length+' yakalama kaldı ('+bad.map(r=>'#'+r.i).join(', ')+')')+'.</b> '+
+      'Çevrim süresi en çok <b>'+fmt(s.max_cycle,1)+' s</b>, ortalama '+fmt(s.mean_cycle,1)+' s (eşik '+fmt(s.cycle_req,0)+' s) → '+(s.cycle_ok?'<span style="color:var(--ok)">eşik içinde</span>':'<span style="color:var(--bad)">eşik aşıldı</span>')+
+      '; '+interval+' s aralığa '+(s.rate_ok?'yetişiyor':'<span style="color:var(--bad)">yetişmiyor</span>')+'. Su sıcaklığı en çok <b>'+fmt(s.temp_max,1)+' °C</b> (sınır '+fmt(REC.design.twister.t_max,0)+' °C). '+
+      'Uçak dizisi yedi genel sınıfın tekrarı (12–24 t, 56–65 m/s, ±2 m); sıcaklık türbin k katsayısını değiştirdiği için sonraki yakalamaların dinamiği de değişiyor.';
+  }, $('rec_prog'), 'iniş');
+};
+
+// ============================================================ basla
+buildAside();
+syncControls();
+let rT; window.addEventListener('resize', ()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(RES){ paint(RES); seek(idx); drawRec(); } }, 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(RES){ paint(RES); seek(idx); drawEnv(); drawRec(); } });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(RES){ paint(RES); seek(idx); } });
+drawEnv();
+run(true);
+})();
+</script>

@@ -1,7 +1,11 @@
 name: Simulatoru GitHub Pages'e yayinla
 
-# Sayfa her zaman ui/engine.js'ten yeniden uretilir; boylece yayindaki
-# tezgah ile depodaki motor birbirinden ayrisamaz.
+# Sayfalar her zaman ui/*.js motorlarindan yeniden uretilir; boylece yayindaki
+# tezgah ile depodaki motor birbirinden ayrisamaz. Tasarim motoru (ui/aagsim.js)
+# yayindan once Python modeline (aagsim/) karsi sayi sayi dogrulanir; fark varsa
+# yayin durur.
+#   /                 tasarim tezgahi (v2, aagsim)
+#   /simulator.html   gercek zamanli yazilim tezgahi (v1, aag)
 
 on:
   push:
@@ -23,13 +27,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tek dosyalik simulatoru uret
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tasarim motorunu Python modeline karsi dogrula
+        run: |
+          python3 ui/aagsim_fixtures.py
+          node ui/verify_aagsim.mjs
+
+      - name: Tek dosyalik tezgahlari uret
         run: python3 ui/build.py
 
       - name: Siteyi topla
         run: |
           mkdir -p _site
-          cp ui/simulator.html _site/index.html
+          cp ui/tasarim.html _site/index.html
+          cp ui/tasarim.html _site/tasarim.html
+          cp ui/simulator.html _site/simulator.html
           echo aag.aydinozturk.com > _site/CNAME
 
       - uses: actions/upload-pages-artifact@v3

@@ -30,6 +30,27 @@ python3 -m unittest tests.test_aagsim -v                  # 12 doğrulama testi 
 
 Bağımlılık yok: yalnızca Python 3 standart kütüphanesi.
 
+## Tarayıcıda: tasarım tezgâhı
+
+Aynı model tarayıcıda da çalışıyor: **[aag.aydinozturk.com](https://aag.aydinozturk.com)**
+(çevrimdışı: [`ui/tasarim.html`](../ui/tasarim.html), tek dosya). Soldaki ayarlar tasarım
+nesnesinin alanlarına doğrudan bağlı; her değişiklikte yakalama yeniden hesaplanıyor
+(~30–50 ms). Sayfanın altında zarf (160 yakalama), arıza matrisi ve ardışık iniş tarayıcıda
+koşuyor. "JSON indir" ile aldığınız dosya Python'la aynı biçimde: `--design` ile komut satırında
+koşabilir, `designs/` altındaki dosyaları sayfaya yükleyebilirsiniz.
+
+JS motoru ([`ui/aagsim.js`](../ui/aagsim.js)) Python'a karşı sayı sayı doğrulanıyor:
+
+```bash
+python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs   # 21 durum + ardışık iniş, 1215 sayı
+python3 ui/build.py                                          # ui/tasarim.html'i yeniden üretir
+```
+
+İki dil arasındaki tek bilinçli fark rastgele sayı üreteci: Python Mersenne Twister, JS
+mulberry32 kullanıyor. Varsayılan ayarlarda bu hiçbir sonucu değiştirmiyor (görev yürütme
+süreleri taban adımdan kısa, bağlantılar gecikmesiz); `cycle.comm_fault_prob > 0` ile ardışık
+inişte iletişim hatalarının hangi uçağa düştüğü iki dilde farklı olur.
+
 ## Kendi tasarımınızı girmek
 
 ```bash
@@ -265,7 +286,7 @@ Eski öz-kontroller (`python3 tests/selfcheck.py`) de hâlâ geçiyor.
 - Geri sarma ve çevrim süresi **analitik** (simülasyon değil).
 - ESL patentindeki algoritmalar (LQG/LTR, negatif dizi akım kontrolü) sahada kullanıldığı
   doğrulanmamış kaynaklardan; burada yalnızca tork yönlendirme fikri alındı.
-- Canlı tezgâh (`ui/`) ve site hâlâ eski (`aag/`) modeli çalıştırıyor.
+- Site artık bu modeli (tasarım tezgâhı) açıyor; eski gerçek zamanlı yazılım tezgâhı `/simulator.html` adresinde duruyor.
 
 ## Dosyalar
 
@@ -282,3 +303,6 @@ Eski öz-kontroller (`python3 tests/selfcheck.py`) de hâlâ geçiyor.
 | [`designs/`](../designs) | `baseline.json` (tam), `ornek-hafif-kose.json` (kısmi) |
 | [`out/aagsim/`](../out/aagsim) | bu dokümandaki tabloların kaynakları |
 | [`tests/test_aagsim.py`](../tests/test_aagsim.py) | doğrulama testleri |
+| [`ui/aagsim.js`](../ui/aagsim.js) | tarayıcı motoru (Python'un portu) |
+| [`ui/tasarim-app.html`](../ui/tasarim-app.html) | tasarım tezgâhı arayüzü; `ui/build.py` → `ui/tasarim.html` |
+| [`ui/aagsim_fixtures.py`](../ui/aagsim_fixtures.py), [`ui/verify_aagsim.mjs`](../ui/verify_aagsim.mjs) | JS ↔ Python doğrulaması |

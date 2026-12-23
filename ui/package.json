@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "ui/*.js ES modulleri (tarayici motorlari); node ui/verify*.mjs bunlari import eder"
+}
