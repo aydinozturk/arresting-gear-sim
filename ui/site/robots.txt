@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aag.aydinozturk.com/sitemap.xml

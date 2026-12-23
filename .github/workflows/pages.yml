@@ -45,6 +45,9 @@ jobs:
           cp ui/tasarim.html _site/index.html
           cp ui/tasarim.html _site/tasarim.html
           cp ui/simulator.html _site/simulator.html
+          cp ui/site/robots.txt ui/site/sitemap.xml _site/
+          cp docs/img/og-tasarim.jpg _site/og-tasarim.jpg
+          cp docs/img/bench-nominal.jpg _site/og-rt.jpg
           echo aag.aydinozturk.com > _site/CNAME
 
       - uses: actions/upload-pages-artifact@v3

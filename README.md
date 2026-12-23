@@ -1,5 +1,7 @@
 # Uçak Gemisi Yakalama Sistemi Simülasyonu
 
+*Aircraft carrier arresting gear (AAG) simulator and design bench — su türbini, endüksiyon motoru, mekanik fren, gerçek zamanlı kontrol*
+
 *Türkçe · [English](README.en.md)*
 
 **[▶ Tasarım tezgâhını aç](https://aag.aydinozturk.com)** · [gerçek zamanlı yazılım tezgâhı (v1)](https://aag.aydinozturk.com/simulator.html)
