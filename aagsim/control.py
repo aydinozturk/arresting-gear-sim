@@ -246,7 +246,7 @@ class Controller:
             self.final = True
         if v0_new is not None:
             sb = d.sched.speed_bin(v0_new)
-            st.update(v0_est=v0_new, sbin=sb, runout_target=d.sched.runout_by_speed[sb],
+            st.update(v0_est=v0_new, sbin=sb, runout_target=d.sched.runout_for(v0_new, sb),
                       kp=d.sched.kp[self.wbin][sb], ki=d.sched.ki[self.wbin][sb])
             self.v0_est, self.sbin = v0_new, sb
             self.runout_target = st["runout_target"]

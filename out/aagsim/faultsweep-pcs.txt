@@ -1,0 +1,62 @@
+ARIZA ANI TARAMASI: PCS (guc sistemi) kaybi  |  10000 kg, 80.0 m/s, kaciklik 0.0 m  |  t = 0 .. 2.60 s, 0.05 s adim
+   t [s]  sonuc                  kacis   tepe g  kanca kN  gerilim kN
+    0.00  KALDI runout,g,RMS      105.4    8.89       966         811
+    0.05  KALDI runout,g,RMS      105.4    8.31       910         724
+    0.10  KALDI runout,g,RMS      105.5    6.82       763         559
+    0.15  KALDI runout,g,RMS      105.6    4.97       582         445
+    0.20  KALDI runout,g,RMS      105.7    4.60       545         445
+    0.25  KALDI runout,g,RMS      105.7    4.74       559         445
+    0.30  KALDI runout,g,RMS      105.6    4.59       544         445
+    0.35  KALDI runout,RMS        105.2    4.17       503         445
+    0.40  KALDI runout,RMS        105.1    4.16       502         445
+    0.45  KALDI runout,RMS        104.9    4.16       502         445
+    0.50  KALDI runout,RMS        104.9    4.16       502         445
+    0.55  KALDI runout,RMS        104.8    4.16       502         445
+    0.60  KALDI runout,RMS        104.8    4.16       502         445
+    0.65  KALDI runout,RMS        104.8    4.16       502         445
+    0.70  KALDI runout,RMS        104.8    4.16       502         445
+    0.75  KALDI runout,RMS        104.8    4.17       503         445
+    0.80  KALDI runout,RMS        104.8    4.17       503         445
+    0.85  KALDI runout,RMS        104.8    4.17       503         445
+    0.90  KALDI runout,RMS        104.9    4.18       504         445
+    0.95  KALDI runout,RMS        105.0    4.18       504         445
+    1.00  KALDI runout,RMS        105.1    4.17       503         445
+    1.05  KALDI runout,RMS        105.2    4.18       504         445
+    1.10  KALDI runout,RMS        105.3    4.26       512         445
+    1.15  KALDI runout,RMS        105.4    4.35       521         445
+    1.20  KALDI runout,RMS        105.6    4.40       526         445
+    1.25  KALDI runout,RMS        105.8    4.39       525         445
+    1.30  KALDI runout,RMS        106.0    4.39       524         445
+    1.35  KALDI runout,RMS        106.1    4.38       524         445
+    1.40  KALDI runout,RMS        106.1    4.38       524         445
+    1.45  KALDI runout,RMS        106.1    4.37       523         445
+    1.50  KALDI runout,RMS        106.0    4.37       523         445
+    1.55  KALDI runout,RMS        105.9    4.37       522         445
+    1.60  KALDI runout,RMS        105.8    4.37       522         445
+    1.65  KALDI runout,RMS        105.7    4.36       522         445
+    1.70  KALDI runout,RMS        105.5    4.36       522         445
+    1.75  KALDI runout,RMS        105.4    4.35       521         445
+    1.80  KALDI runout,RMS        105.3    4.35       521         445
+    1.85  KALDI runout,RMS        105.1    4.34       520         445
+    1.90  KALDI runout,RMS        105.0    4.34       519         445
+    1.95  KALDI runout,RMS        104.8    4.33       519         445
+    2.00  KALDI runout,RMS        104.7    4.33       518         445
+    2.05  KALDI runout,RMS        104.5    4.32       518         445
+    2.10  KALDI runout,RMS        104.5    4.37       523         445
+    2.15  KALDI runout,RMS        104.3    4.27       513         445
+    2.20  KALDI runout,RMS        104.1    4.27       513         445
+    2.25  KALDI runout,RMS        103.9    4.27       513         445
+    2.30  KALDI runout,RMS        103.7    4.27       513         445
+    2.35  KALDI runout,RMS        103.6    4.27       513         445
+    2.40  KALDI runout,RMS        103.6    4.27       513         445
+    2.45  KALDI runout,RMS        103.6    4.27       513         445
+    2.50  KALDI runout,RMS        103.6    4.27       513         445
+    2.55  KALDI runout,RMS        103.6    4.27       513         445
+    2.60  KALDI runout,RMS        103.6    4.27       513         445
+
+  en kotu kacis          : t = 1.40 s  ->  106.11 m  (limitin %103'i)
+  en kotu tepe g         : t = 0.00 s  ->  8.89 g  (limitin %197'i)
+  en kotu kanca yuku     : t = 0.00 s  ->  965.70 kN  (limitin %88'i)
+  en kotu halat gerilimi : t = 0.00 s  ->  810.98 kN  (limitin %81'i)
+  kalinan anlar      : 53 / 53  0.00-2.60 s
+-> out/aagsim/faultsweep-pcs.csv

@@ -123,4 +123,5 @@ build("engine.js", "app.html", "simulator.html", "AAG",
 build("aagsim.js", "tasarim-app.html", "tasarim.html", "AAGSIM",
       ["defaultDesign", "mergeDesign", "validate", "simulate", "cycleTime", "retract",
        "recoverySteps", "recoverySummary", "weightBin", "speedBin", "refProfile",
-       "FAULTS", "DEFAULT_SEQUENCE", "TRACE_KEYS", "SIDES"], "tasarim")
+       "FAULTS", "DEFAULT_SEQUENCE", "TRACE_KEYS", "SIDES", "FAULT_KINDS", "faultPatch",
+       "faultTimes", "runoutFor", "speedCenters"], "tasarim")

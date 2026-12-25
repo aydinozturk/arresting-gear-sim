@@ -62,6 +62,7 @@ python3 -m aagsim arrest --mass 12000 --speed 64 --offset 3
 python3 -m aagsim envelope --design designs/ornek-hafif-kose.json
 python3 -m aagsim faults
 python3 -m aagsim recovery
+python3 -m aagsim faultsweep --kind pcs --mass 10000 --speed 80
 ```
 
 ---
@@ -194,13 +195,15 @@ strip (faults, BSC takeover, brake active, v₀ estimate instants), six charts, 
 cycle time and a sizing table.
 
 Three design studies run in the browser: the **envelope** (weight × engaging speed, 160 arrests,
-heat map and sizing maxima; click a cell to open that arrest), the **fault matrix** (nine faults)
-and the **recovery sequence** (cycle time and water temperature). Designs can be downloaded and
+heat map and sizing maxima; click a cell to open that arrest), the **fault matrix** (nine faults),
+the **recovery sequence** (cycle time and water temperature), the **fault timing** sweep (the same
+fault at every instant from 0 to 2.5 s, to find the worst moment) and the **speed schedule**
+comparison (stepped runout target per speed class versus continuous interpolation). Designs can be downloaded and
 loaded as JSON in the same format as the Python package.
 
 The engine ([`ui/aagsim.js`](ui/aagsim.js)) is a line-by-line port of the Python package.
-`python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs` runs 21 cases and a recovery
-sequence in both languages and compares 1215 numbers; there is currently no difference
+`python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs` runs 26 cases, a recovery
+sequence and the sweep patches in both languages and compares 1710 numbers; there is currently no difference
 (relative tolerance 10⁻⁶). The Pages workflow runs this check before every deploy.
 
 ### Real-time software bench (v1) — [`ui/simulator.html`](ui/simulator.html)

@@ -31,6 +31,7 @@ export function defaultDesign() {
       weight_edges: [14000.0, 18000.0, 22000.0],
       speed_edges: [56.0, 64.0, 72.0],
       runout_by_speed: [66.0, 82.0, 97.0, 101.0],
+      runout_mode: 'bins',
       kp: grid((i, j) => 6.0e3 + 4.0e3 * i + 1.5e3 * j),
       ki: grid((i, j) => 9.0e3 + 6.0e3 * i + 2.0e3 * j),
       plate_by_weight: [0.40, 0.60, 1.0, 1.0],
@@ -107,12 +108,30 @@ export function validate(d) {
   const ok = { inner_mode: ['bandwidth', 'detailed'], estimator: ['encoder', 'oracle'],
                lateral: ['equal', 'null'], overrun_policy: ['skip', 'queue'] };
   for (const n in ok) if (!ok[n].includes(c[n])) throw new Error('ctrl.' + n + ' = ' + c[n]);
+  if (!['bins', 'interp'].includes(d.sched.runout_mode))
+    throw new Error('sched.runout_mode = ' + d.sched.runout_mode + '; gecerli: bins, interp');
 }
 
 const cShock = (cb, m) => cb.scheduling === 'fixed' ? cb.c_shock_ref : cb.c_shock_ref * Math.pow(m / cb.w_ref, cb.shock_exp);
 const kShockOf = (cb, m) => cb.scheduling === 'fixed' ? cb.k_shock : cb.k_shock * Math.pow(m / cb.w_ref, cb.shock_k_exp);
 export function weightBin(s, m) { let n = 0; for (const e of s.weight_edges) if (m > e) n++; return n; }
 export function speedBin(s, v) { let n = 0; for (const e of s.speed_edges) if (v > e) n++; return n; }
+export function speedCenters(e) {
+  const w0 = e.length >= 2 ? e[1] - e[0] : 8.0, w1 = e.length >= 2 ? e[e.length - 1] - e[e.length - 2] : 8.0;
+  const c = [e[0] - w0 / 2.0];
+  for (let i = 1; i < e.length; i++) c.push((e[i - 1] + e[i]) / 2.0);
+  c.push(e[e.length - 1] + w1 / 2.0);
+  return c;
+}
+// Kestirilen hiz icin hedef kacis (params.Schedule.runout_for ile ayni).
+export function runoutFor(s, v, sb) {
+  const r = s.runout_by_speed;
+  if (s.runout_mode !== 'interp' || r.length < 2) return r[sb];
+  const c = speedCenters(s.speed_edges);
+  if (v <= c[0]) return r[0];
+  for (let i = 1; i < c.length; i++) if (v <= c[i]) return r[i - 1] + (r[i] - r[i - 1]) * (v - c[i - 1]) / (c[i] - c[i - 1]);
+  return r[r.length - 1];
+}
 
 // ============================================================ plant
 const IX = 0, IV = 1, IVB0 = 2, IVB1 = 3, IECH = 4, IETHR = 5, IEROLL = 6;
@@ -640,7 +659,7 @@ class Controller {
     }
     if (v0New !== null) {
       const sb = speedBin(d.sched, v0New);
-      st.v0_est = v0New; st.sbin = sb; st.runout_target = d.sched.runout_by_speed[sb];
+      st.v0_est = v0New; st.sbin = sb; st.runout_target = runoutFor(d.sched, v0New, sb);
       st.kp = d.sched.kp[this.wbin][sb]; st.ki = d.sched.ki[this.wbin][sb];
       this.v0_est = v0New; this.sbin = sb;
       this.runout_target = st.runout_target;
@@ -1002,5 +1021,31 @@ export const FAULTS = [
   ['iskele freni yok + PCS 0.3 s', { faults: { brake_fail_side: 'port', pcs_loss_time: 0.3 } }],
   ['ağırlık −4000 kg', { faults: { weight_est_error: -4000.0 } }],
 ];
+
+// Ariza ani taramasi (study.FAULT_KINDS / fault_patch ile ayni).
+export const FAULT_KINDS = [
+  ['pcs', 'PCS (güç sistemi) kaybı'],
+  ['aec', 'AEC çökmesi → BSC'],
+  ['motor', 'iskele motoru / inverteri'],
+  ['twister', 'iskele su türbini (tanınıyor)'],
+  ['twister_hidden', 'iskele su türbini (TANINMAZ)'],
+  ['pcs_nobrake', 'PCS kaybı + iskele freni yok'],
+];
+export function faultPatch(kind, t) {
+  const f = { pcs_loss_time: -1.0, motor_fail_time: -1.0, twister_fail_time: -1.0, aec_fail_time: -1.0 };
+  const ctrl = { twister_detect: true };
+  if (kind === 'pcs') f.pcs_loss_time = t;
+  else if (kind === 'aec') f.aec_fail_time = t;
+  else if (kind === 'motor') { f.motor_fail_time = t; f.motor_fail_side = 'port'; }
+  else if (kind === 'twister' || kind === 'twister_hidden') { f.twister_fail_time = t; f.twister_fail_side = 'port'; ctrl.twister_detect = kind === 'twister'; }
+  else if (kind === 'pcs_nobrake') { f.pcs_loss_time = t; f.brake_fail_side = 'port'; }
+  else throw new Error('ariza turu ' + kind);
+  return { faults: f, ctrl };
+}
+export function faultTimes(tEnd = 2.6, step = 0.05) {
+  const n = Math.round(tEnd / step), out = [];
+  for (let i = 0; i <= n; i++) out.push(Math.round(i * step * 1e6) / 1e6);
+  return out;
+}
 
 export { SIDES };

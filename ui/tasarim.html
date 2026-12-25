@@ -245,6 +245,8 @@ code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);pa
         <button class="tab" role="tab" data-tab="env" aria-selected="true">Zarf</button>
         <button class="tab" role="tab" data-tab="flt" aria-selected="false">Arıza matrisi</button>
         <button class="tab" role="tab" data-tab="rec" aria-selected="false">Ardışık iniş</button>
+        <button class="tab" role="tab" data-tab="fts" aria-selected="false">Arıza anı</button>
+        <button class="tab" role="tab" data-tab="spd" aria-selected="false">Hız çizelgesi</button>
       </div>
       <div data-pane="env">
         <div class="study-head">
@@ -275,13 +277,36 @@ code{font-family:var(--font-mono);font-size:.92em;background:var(--surface-2);pa
         <div class="legend"><span><i style="background:var(--accent)"></i>çevrim süresi [s]</span><span><i style="background:var(--warn)"></i>çevrim eşiği</span><span><i style="background:var(--twister)"></i>su sıcaklığı [°C]</span><span><i style="background:var(--brake)"></i>sıcaklık sınırı</span></div>
         <p class="note" id="rec_note"></p>
       </div>
+      <div data-pane="fts" hidden>
+        <div class="study-head">
+          <button class="pb primary" id="fts_run">Arıza anını tara</button>
+          <select id="fts_kind" style="width:auto"></select>
+          <label class="note" style="margin:0">adım <select id="fts_step" style="width:auto"><option value="0.05" selected>50 ms</option><option value="0.1">100 ms</option></select></label>
+          <span class="progress" id="fts_prog"></span>
+        </div>
+        <p class="note" style="margin:0 0 10px">Aynı arıza, yakalamanın her anında (0–2,5 s), geçerli uçak ve tasarımla. Eğriler her büyüklüğün kendi limitine oranı: 1’in üstü limit aşımı. Arıza matrisi yalnızca sabit anları (0,3 s, 1,2 s) denediği için en kötü anı kaçırabilir; örneğin 10 t / 80 m/s’de PCS kaybı 0,3 s’de 4,6 g, temas anında 8,9 g. Grafiğe tıklayınca o an yukarıda açılır.</p>
+        <canvas id="fts_chart" height="230" style="cursor:crosshair"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>kaçış / limit</span><span><i style="background:var(--brake)"></i>tepe g / limit</span><span><i style="background:var(--motor)"></i>kanca yükü / limit</span><span><i style="background:var(--bus)"></i>halat gerilimi / limit</span><span><i style="background:var(--fg-dim)"></i>limit (1,0)</span></div>
+        <p class="note" id="fts_note"></p>
+      </div>
+      <div data-pane="spd" hidden>
+        <div class="study-head">
+          <button class="pb primary" id="spd_run">Hız çizelgesini karşılaştır</button>
+          <button class="pb" id="spd_apply">Sürekli çizelgeyi tasarıma uygula</button>
+          <span class="progress" id="spd_prog"></span>
+        </div>
+        <p class="note" style="margin:0 0 10px">Geçerli ağırlıkta 50–80 m/s, hedef kaçış iki biçimde: <b>sınıf basamakları</b> (hedef hız sınıfı içinde sabit) ve <b>sürekli</b> (sınıf merkezleri arasında doğrusal ara değer). Basamaklı çizelgede sınırın hemen altındaki uçak daha kısa hedefe düşer ve daha sert durdurulur; hız kestirimindeki birkaç cm/s’lik hata tepe yavaşlamayı yarım g değiştirebilir.</p>
+        <canvas id="spd_chart" height="230"></canvas>
+        <div class="legend"><span><i style="background:var(--accent)"></i>tepe g — sınıf basamakları</span><span><i style="background:var(--twister)"></i>tepe g — sürekli</span><span><i style="background:var(--brake)"></i>g limiti</span></div>
+        <p class="note" id="spd_note"></p>
+      </div>
     </section>
   </main>
 </div>
 
 <footer>
   Model saf Python olarak <code>aagsim/</code> altında; bu sayfadaki motor onun satır satır JavaScript portu ve
-  <code>ui/verify_aagsim.mjs</code> ile 21 durumda Python çıktısına karşı sayı sayı doğrulanıyor (yayın akışı fark varsa durur).
+  <code>ui/verify_aagsim.mjs</code> ile 26 durumda Python çıktısına karşı sayı sayı doğrulanıyor (yayın akışı fark varsa durur).
   Tasarım dosyası Python’la ortak: buradan indirdiğiniz JSON’u <code>python3 -m aagsim envelope --design dosya.json</code> ile koşabilirsiniz.
   Parametreler <b>varsayımdır</b>; sonuçlar gerçek bir AAG’nin doğrulaması değil, göreli etkilerdir.
   Modelin sınırları ve temel tasarımın sonuçları: <code>docs/tasarim-simulatoru.md</code>.
@@ -323,6 +348,7 @@ function defaultDesign() {
       weight_edges: [14000.0, 18000.0, 22000.0],
       speed_edges: [56.0, 64.0, 72.0],
       runout_by_speed: [66.0, 82.0, 97.0, 101.0],
+      runout_mode: 'bins',
       kp: grid((i, j) => 6.0e3 + 4.0e3 * i + 1.5e3 * j),
       ki: grid((i, j) => 9.0e3 + 6.0e3 * i + 2.0e3 * j),
       plate_by_weight: [0.40, 0.60, 1.0, 1.0],
@@ -399,12 +425,30 @@ function validate(d) {
   const ok = { inner_mode: ['bandwidth', 'detailed'], estimator: ['encoder', 'oracle'],
                lateral: ['equal', 'null'], overrun_policy: ['skip', 'queue'] };
   for (const n in ok) if (!ok[n].includes(c[n])) throw new Error('ctrl.' + n + ' = ' + c[n]);
+  if (!['bins', 'interp'].includes(d.sched.runout_mode))
+    throw new Error('sched.runout_mode = ' + d.sched.runout_mode + '; gecerli: bins, interp');
 }
 
 const cShock = (cb, m) => cb.scheduling === 'fixed' ? cb.c_shock_ref : cb.c_shock_ref * Math.pow(m / cb.w_ref, cb.shock_exp);
 const kShockOf = (cb, m) => cb.scheduling === 'fixed' ? cb.k_shock : cb.k_shock * Math.pow(m / cb.w_ref, cb.shock_k_exp);
 function weightBin(s, m) { let n = 0; for (const e of s.weight_edges) if (m > e) n++; return n; }
 function speedBin(s, v) { let n = 0; for (const e of s.speed_edges) if (v > e) n++; return n; }
+function speedCenters(e) {
+  const w0 = e.length >= 2 ? e[1] - e[0] : 8.0, w1 = e.length >= 2 ? e[e.length - 1] - e[e.length - 2] : 8.0;
+  const c = [e[0] - w0 / 2.0];
+  for (let i = 1; i < e.length; i++) c.push((e[i - 1] + e[i]) / 2.0);
+  c.push(e[e.length - 1] + w1 / 2.0);
+  return c;
+}
+// Kestirilen hiz icin hedef kacis (params.Schedule.runout_for ile ayni).
+function runoutFor(s, v, sb) {
+  const r = s.runout_by_speed;
+  if (s.runout_mode !== 'interp' || r.length < 2) return r[sb];
+  const c = speedCenters(s.speed_edges);
+  if (v <= c[0]) return r[0];
+  for (let i = 1; i < c.length; i++) if (v <= c[i]) return r[i - 1] + (r[i] - r[i - 1]) * (v - c[i - 1]) / (c[i] - c[i - 1]);
+  return r[r.length - 1];
+}
 
 // ============================================================ plant
 const IX = 0, IV = 1, IVB0 = 2, IVB1 = 3, IECH = 4, IETHR = 5, IEROLL = 6;
@@ -932,7 +976,7 @@ class Controller {
     }
     if (v0New !== null) {
       const sb = speedBin(d.sched, v0New);
-      st.v0_est = v0New; st.sbin = sb; st.runout_target = d.sched.runout_by_speed[sb];
+      st.v0_est = v0New; st.sbin = sb; st.runout_target = runoutFor(d.sched, v0New, sb);
       st.kp = d.sched.kp[this.wbin][sb]; st.ki = d.sched.ki[this.wbin][sb];
       this.v0_est = v0New; this.sbin = sb;
       this.runout_target = st.runout_target;
@@ -1295,8 +1339,34 @@ const FAULTS = [
   ['ağırlık −4000 kg', { faults: { weight_est_error: -4000.0 } }],
 ];
 
+// Ariza ani taramasi (study.FAULT_KINDS / fault_patch ile ayni).
+const FAULT_KINDS = [
+  ['pcs', 'PCS (güç sistemi) kaybı'],
+  ['aec', 'AEC çökmesi → BSC'],
+  ['motor', 'iskele motoru / inverteri'],
+  ['twister', 'iskele su türbini (tanınıyor)'],
+  ['twister_hidden', 'iskele su türbini (TANINMAZ)'],
+  ['pcs_nobrake', 'PCS kaybı + iskele freni yok'],
+];
+function faultPatch(kind, t) {
+  const f = { pcs_loss_time: -1.0, motor_fail_time: -1.0, twister_fail_time: -1.0, aec_fail_time: -1.0 };
+  const ctrl = { twister_detect: true };
+  if (kind === 'pcs') f.pcs_loss_time = t;
+  else if (kind === 'aec') f.aec_fail_time = t;
+  else if (kind === 'motor') { f.motor_fail_time = t; f.motor_fail_side = 'port'; }
+  else if (kind === 'twister' || kind === 'twister_hidden') { f.twister_fail_time = t; f.twister_fail_side = 'port'; ctrl.twister_detect = kind === 'twister'; }
+  else if (kind === 'pcs_nobrake') { f.pcs_loss_time = t; f.brake_fail_side = 'port'; }
+  else throw new Error('ariza turu ' + kind);
+  return { faults: f, ctrl };
+}
+function faultTimes(tEnd = 2.6, step = 0.05) {
+  const n = Math.round(tEnd / step), out = [];
+  for (let i = 0; i <= n; i++) out.push(Math.round(i * step * 1e6) / 1e6);
+  return out;
+}
 
-return {defaultDesign, mergeDesign, validate, simulate, cycleTime, retract, recoverySteps, recoverySummary, weightBin, speedBin, refProfile, FAULTS, DEFAULT_SEQUENCE, TRACE_KEYS, SIDES};
+
+return {defaultDesign, mergeDesign, validate, simulate, cycleTime, retract, recoverySteps, recoverySummary, weightBin, speedBin, refProfile, FAULTS, DEFAULT_SEQUENCE, TRACE_KEYS, SIDES, FAULT_KINDS, faultPatch, faultTimes, runoutFor, speedCenters};
 })();
 </script>
 
@@ -1346,6 +1416,7 @@ const GROUPS = [
  ['Kontrol yazılımı', [
   {id:'assist', label:()=>'Angajman desteği α — sınıf '+wbin(), min:0, max:1.2, step:0.05, get:()=>D.sched.assist_by_weight[wbin()], set:v=>D.sched.assist_by_weight[wbin()]=v, fmt:v=>v.toFixed(2), hint:'Motor yakalamanın başında mili hızlandırır'},
   {id:'est', label:'Hız kestirimi', type:'select', opts:[['enc2','enkoder, iki aşamalı (esneme telafili)'],['enc1','enkoder, tek anlık örnek'],['oracle','gerçek değer (karşılaştırma)']], get:()=>D.ctrl.estimator==='oracle'?'oracle':(D.ctrl.stretch_comp?'enc2':'enc1'), set:v=>{D.ctrl.estimator=v==='oracle'?'oracle':'encoder'; D.ctrl.stretch_comp=v!=='enc1';}},
+  {id:'rmode', label:'Hedef kaçış (hıza göre)', type:'select', opts:[['bins','hız sınıfı basamakları'],['interp','sürekli (ara değer)']], get:()=>D.sched.runout_mode, set:v=>D.sched.runout_mode=v, hint:'Basamaklı çizelgede sınıf sınırında hedef 15 m sıçrar'},
   {id:'xsnap', label:'Kesin hız kestirimi', min:10, max:30, step:1, get:()=>D.ctrl.x_snap, set:v=>D.ctrl.x_snap=v, fmt:v=>v+' m travel'},
   {id:'lat', label:'Taraf gerilimleri', type:'select', opts:[['equal','eşit gerilim'],['null','yanal kuvveti sıfırla']], get:()=>D.ctrl.lateral, set:v=>D.ctrl.lateral=v},
   {id:'route', label:'Tork yönlendirme', type:'select', opts:[['1','motor önce, fazlası frene'],['0','fren yalnızca arızada']], get:()=>D.ctrl.brake_routing?'1':'0', set:v=>D.ctrl.brake_routing=v==='1'},
@@ -1440,6 +1511,9 @@ const PRESETS = [
   ['AEC çökmesi → BSC', {faults:{aec_fail_time:0.5}}],
   ['Ağırlık bilgisi −4000 kg', {ac:{mass:16000, entry_speed:68}, faults:{weight_est_error:-4000}}],
   ['Tek anlık hız örneği', {ctrl:{stretch_comp:false}}],
+  ['Güç kaybı temas anında — 10 t @ 80', {ac:{mass:10000, entry_speed:80}, faults:{pcs_loss_time:0}}],
+  ['Hız sınırının altı 63,9 m/s (basamaklı)', {ac:{mass:20000, entry_speed:63.9}}],
+  ['… sürekli hız çizelgesiyle', {ac:{mass:20000, entry_speed:63.9}, sched:{runout_mode:'interp'}}],
 ];
 function clearPreset(){ [...$('presets').children].forEach(b=>b.setAttribute('aria-pressed','false')); }
 function applyPreset(i){
@@ -1487,12 +1561,13 @@ function chart(cv, o){
   for (const s of o.series) for (const v of s.data){ if(v>dmax)dmax=v; if(v<dmin)dmin=v; }
   if (!isFinite(dmax)){ dmax=1; dmin=0; }
   for (const L of (o.lines||[])) dmax = Math.max(dmax, L.y);
-  const lo = o.ymin !== undefined ? Math.min(dmin, o.ymin) : (dmin >= 0 ? 0 : dmin);
+  const lo = o.lo !== undefined ? Math.min(dmin, o.lo) : o.ymin !== undefined ? Math.min(dmin, o.ymin) : (dmin >= 0 ? 0 : dmin);
   const ax = axisRange(lo, dmax);
   const ymin = ax.lo, ymax = ax.lo + ax.n*ax.step;
   const X = v => ml + (v-xmin)/(xmax-xmin)*pw;
   const Y = v => mt + ph - (v-ymin)/(ymax-ymin||1)*ph;
-  const dec = ax.step < 1 ? (ax.step < 0.1 ? 2 : 1) : 0;
+  const isInt = x => Math.abs(x - Math.round(x)) < 1e-9;
+  const dec = isInt(ax.step) ? 0 : isInt(ax.step * 10) ? 1 : 2;
   g.font = '10px '+css('--font-mono'); g.strokeStyle = css('--line'); g.fillStyle = css('--fg-faint'); g.lineWidth = 1;
   for (let k=0;k<=ax.n;k++){
     const yv = ymin + ax.step*k, y = Math.round(Y(yv))+.5;
@@ -1953,11 +2028,94 @@ $('rec_run').onclick = ()=>{
   }, $('rec_prog'), 'iniş');
 };
 
+// ---------------------------------------------------------------- ariza ani taramasi
+const FTS = {rows:[], token:null, design:null, kind:'pcs', sel:null};
+$('fts_kind').innerHTML = S.FAULT_KINDS.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');
+const FTS_KEYS = [['runout','max_runout','--accent'],['peak_g','peak_g','--brake'],['peak_hook_load','peak_hook_load','--motor'],['peak_tension','peak_tension','--bus']];
+function drawFts(){
+  const rows = FTS.rows; if (!rows.length) return;
+  const L = FTS.design.limits;
+  chart($('fts_chart'), {x:rows.map(r=>r.t), xmin:0, xmax:2.5, xLabel:'arıza anı [s]', ymin:0,
+    lines:[{y:1, color:css('--fg-dim')}], cursor: FTS.sel === null ? undefined : FTS.sel,
+    series: FTS_KEYS.map(([k,l,c])=>({data:rows.map(r=>r.m[k]/L[l]), color:css(c), w:1.6, dots:rows.length<30}))});
+}
+function ftsOpen(t){
+  const r = FTS.rows.reduce((a,b)=>Math.abs(b.t-t)<Math.abs(a.t-t)?b:a);
+  FTS.sel = r.t; drawFts();
+  D = S.mergeDesign(FTS.design, S.faultPatch(FTS.kind, r.t)); FAULT_T = r.t;
+  clearPreset(); syncControls(); run(true);
+  $('deck').scrollIntoView({behavior:'smooth', block:'center'});
+}
+$('fts_chart').onclick = e=>{
+  if (!FTS.rows.length) return;
+  const b = $('fts_chart').getBoundingClientRect(), ml = 46, mr = 10;
+  ftsOpen(Math.max(0, Math.min(2.5, (e.clientX - b.left - ml) / (b.width - ml - mr) * 2.5)));
+};
+function ftsNote(){
+  const rows = FTS.rows, L = FTS.design.limits, d = FTS.design;
+  const worst = (k)=>rows.reduce((a,b)=>b.m[k]>a.m[k]?b:a);
+  const spans = []; let cur = null;
+  for (const r of rows){ if (!r.ok) cur = cur ? [cur[0], r.t] : [r.t, r.t]; else if (cur){ spans.push(cur); cur = null; } }
+  if (cur) spans.push(cur);
+  const wg = worst('peak_g'), wr = worst('runout'), wh = worst('peak_hook_load');
+  const at03 = rows.reduce((a,b)=>Math.abs(b.t-0.3)<Math.abs(a.t-0.3)?b:a);
+  const btn = (t, lab)=>'<button class="pb" data-t="'+t+'" style="padding:2px 8px">'+lab+'</button>';
+  $('fts_note').innerHTML = '<b>'+S.FAULT_KINDS.find(k=>k[0]===FTS.kind)[1]+'</b> — '+(d.ac.mass/1000)+' t, '+d.ac.entry_speed+' m/s, kaçıklık '+fmt(d.ac.offset,1)+' m. '+
+    'En kötü tepe g <b>t = '+fmt(wg.t,2)+' s</b>: '+fmt(wg.m.peak_g,2)+' g (limitin %'+fmt(100*wg.m.peak_g/L.peak_g,0)+'’i) '+btn(wg.t,'aç')+'; '+
+    'en uzun kaçış t = '+fmt(wr.t,2)+' s: '+fmt(wr.m.runout,1)+' m '+btn(wr.t,'aç')+'; en büyük kanca yükü t = '+fmt(wh.t,2)+' s: '+fmt(wh.m.peak_hook_load/1e3,0)+' kN. '+
+    'Matrisin 0,3 s noktası: '+fmt(at03.m.peak_g,2)+' g, '+fmt(at03.m.runout,1)+' m. '+
+    (spans.length ? '<span style="color:var(--bad)">Kalınan anlar: '+spans.map(s=>s[0]===s[1]?fmt(s[0],2)+' s':fmt(s[0],2)+'–'+fmt(s[1],2)+' s').join(', ')+'</span> ('+rows.filter(r=>!r.ok).length+' / '+rows.length+').'
+                  : '<span style="color:var(--ok)">Bütün anlarda geçti.</span>');
+  $('fts_note').querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>ftsOpen(+b.dataset.t));
+}
+$('fts_run').onclick = ()=>{
+  if (FTS.token) FTS.token.stop = true;
+  FTS.kind = $('fts_kind').value; FTS.design = S.mergeDesign(D, {}); FTS.rows = []; FTS.sel = null;
+  $('fts_note').textContent = '';
+  const base = FTS.design, kind = FTS.kind;
+  let lastDraw = 0;
+  FTS.token = chunked(S.faultTimes(2.5, +$('fts_step').value), t=>{
+    const r = S.simulate(S.mergeDesign(base, S.faultPatch(kind, t)), 1e9);
+    FTS.rows.push({t, ok:r.ok, fail:r.fail_reasons, m:r.metrics});
+    if (performance.now()-lastDraw > 200){ drawFts(); lastDraw = performance.now(); }
+  }, ()=>{ drawFts(); ftsNote(); }, $('fts_prog'), 'an');
+};
+
+// ---------------------------------------------------------------- hiz cizelgesi karsilastirmasi
+const SPD = {rows:[], token:null, design:null};
+function drawSpd(){
+  const rows = SPD.rows; if (!rows.length) return;
+  const gmin = Math.min(...rows.map(r=>Math.min(r.gb, r.gi)));
+  chart($('spd_chart'), {x:rows.map(r=>r.v), xmin:50, xmax:80, xLabel:'temas hızı [m/s]', lo:Math.max(0, Math.floor(gmin*2)/2 - 0.5),
+    lines:[{y:SPD.design.limits.peak_g, color:css('--brake')}],
+    series:[{data:rows.map(r=>r.gb), color:css('--accent'), w:1.6}, {data:rows.map(r=>r.gi), color:css('--twister'), w:1.6}]});
+}
+$('spd_run').onclick = ()=>{
+  if (SPD.token) SPD.token.stop = true;
+  SPD.design = S.mergeDesign(D, {}); SPD.rows = []; $('spd_note').textContent = '';
+  const base = SPD.design, vs = Array.from({length:121}, (_,i)=>Math.round((50 + i*0.25)*100)/100);
+  let lastDraw = 0;
+  SPD.token = chunked(vs, v=>{
+    const rb = S.simulate(S.mergeDesign(base, {ac:{entry_speed:v}, sched:{runout_mode:'bins'}}), 1e9);
+    const ri = S.simulate(S.mergeDesign(base, {ac:{entry_speed:v}, sched:{runout_mode:'interp'}}), 1e9);
+    SPD.rows.push({v, gb:rb.metrics.peak_g, gi:ri.metrics.peak_g, rb:rb.metrics.runout, ri:ri.metrics.runout, okb:rb.ok, oki:ri.ok});
+    if (performance.now()-lastDraw > 200){ drawSpd(); lastDraw = performance.now(); }
+  }, ()=>{
+    drawSpd();
+    const jump = k=>SPD.rows.slice(1).reduce((a,r,i)=>{ const dd = Math.abs(r[k]-SPD.rows[i][k]); return dd > a.d ? {d:dd, v:SPD.rows[i].v} : a; }, {d:0, v:0});
+    const jb = jump('gb'), ji = jump('gi'), rbj = jump('rb'), rij = jump('ri');
+    const nb = SPD.rows.filter(r=>r.okb).length, ni = SPD.rows.filter(r=>r.oki).length;
+    $('spd_note').innerHTML = (SPD.design.ac.mass/1000)+' t, 0,25 m/s adımla. En büyük tepe g sıçraması: basamaklı <b>'+fmt(jb.d,2)+' g</b> ('+fmt(jb.v,2)+' m/s civarı, kaçış '+fmt(rbj.d,1)+' m), sürekli <b>'+fmt(ji.d,2)+' g</b> (kaçış '+fmt(rij.d,1)+' m). '+
+      'Geçen hız: basamaklı '+nb+' / '+SPD.rows.length+', sürekli '+ni+' / '+SPD.rows.length+'. Sürekli çizelge sınıf merkezlerinde (52, 60, 68, 76 m/s) basamaklıyla aynı hedefi verir.';
+  }, $('spd_prog'), 'hız');
+};
+$('spd_apply').onclick = ()=>{ D.sched.runout_mode = 'interp'; clearPreset(); syncControls(); run(true); };
+
 // ============================================================ basla
 buildAside();
 syncControls();
-let rT; window.addEventListener('resize', ()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(RES){ paint(RES); seek(idx); drawRec(); } }, 120); });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(RES){ paint(RES); seek(idx); drawEnv(); drawRec(); } });
+let rT; window.addEventListener('resize', ()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(RES){ paint(RES); seek(idx); drawRec(); drawFts(); drawSpd(); } }, 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(RES){ paint(RES); seek(idx); drawEnv(); drawRec(); drawFts(); drawSpd(); } });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(RES){ paint(RES); seek(idx); } });
 drawEnv();
 run(true);

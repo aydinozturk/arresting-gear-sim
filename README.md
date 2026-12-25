@@ -64,6 +64,7 @@ python3 -m aagsim arrest --mass 12000 --speed 64 --offset 3
 python3 -m aagsim envelope --design designs/ornek-hafif-kose.json
 python3 -m aagsim faults
 python3 -m aagsim recovery
+python3 -m aagsim faultsweep --kind pcs --mass 10000 --speed 80
 ```
 
 ---
@@ -196,13 +197,14 @@ enerji paylaşımı, çevrim süresi ve boyutlandırma tablosu var.
 
 Sayfanın altında üç tasarım çalışması tarayıcıda koşuyor: **zarf** (ağırlık × temas hızı,
 160 yakalama, ısı haritası ve zarf boyunca boyutlandırma maksimumları; hücreye tıklayınca o
-yakalama açılıyor), **arıza matrisi** (dokuz arıza) ve **ardışık iniş** (çevrim süresi ve su
-sıcaklığı). Tasarım JSON olarak indirilip yüklenebiliyor; dosya biçimi Python'la ortak, yani
+yakalama açılıyor), **arıza matrisi** (dokuz arıza), **ardışık iniş** (çevrim süresi ve su
+sıcaklığı), **arıza anı** (aynı arıza 0–2,5 s arasında her anda; en kötü anı bulur) ve **hız
+çizelgesi** (hedef kaçışın hız sınıfı basamakları ile sürekli ara değeri karşılaştırması). Tasarım JSON olarak indirilip yüklenebiliyor; dosya biçimi Python'la ortak, yani
 tarayıcıda ayarladığınız tasarımı `python3 -m aagsim envelope --design tasarim.json` ile koşabilirsiniz.
 
 Motor ([`ui/aagsim.js`](ui/aagsim.js)) Python paketinin satır satır portu.
-`python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs` 21 durumu ve bir ardışık iniş
-dizisini iki dilde koşup 1215 sayıyı karşılaştırıyor; şu an fark yok (göreli tolerans 10⁻⁶).
+`python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs` 26 durumu, bir ardışık iniş
+dizisini ve tarama yamalarını iki dilde koşup 1710 sayıyı karşılaştırıyor; şu an fark yok (göreli tolerans 10⁻⁶).
 Yayın akışı bu doğrulamayı her yayından önce yapıyor, fark çıkarsa site güncellenmiyor.
 
 ### Gerçek zamanlı yazılım tezgâhı (v1) — [`ui/simulator.html`](ui/simulator.html)

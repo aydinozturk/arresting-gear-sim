@@ -154,5 +154,49 @@ class Config(unittest.TestCase):
         self.assertEqual(d.ac.mass, default_design().ac.mass)
 
 
+class Schedules(unittest.TestCase):
+    """Hiz siniri ucurumu: siniftaki basamak, kestirimdeki 6 cm/s'yi 0.5 g'ye cevirir."""
+
+    def _g(self, v, mode):
+        return run(with_(default_design(), ac=dict(mass=20000, entry_speed=v),
+                         sched=dict(runout_mode=mode))).metrics
+
+    def test_bins_have_cliff_interp_does_not(self):
+        lo, hi = self._g(64.04, "bins"), self._g(64.10, "bins")
+        self.assertEqual((lo["speed_bin"], hi["speed_bin"]), (1, 2))
+        self.assertGreater(lo["peak_g"] - hi["peak_g"], 0.4)
+        lo, hi = self._g(64.04, "interp"), self._g(64.10, "interp")
+        self.assertLess(abs(lo["peak_g"] - hi["peak_g"]), 0.05)
+        self.assertLess(abs(lo["runout_target"] - hi["runout_target"]), 0.5)
+
+    def test_interp_hits_class_values_at_centers(self):
+        sc = with_(default_design(), sched=dict(runout_mode="interp")).sched
+        for v, want in ((52.0, 66.0), (60.0, 82.0), (68.0, 97.0), (76.0, 101.0), (40.0, 66.0), (90.0, 101.0)):
+            self.assertAlmostEqual(sc.runout_for(v, sc.speed_bin(v)), want)
+
+    def test_bad_runout_mode_rejected(self):
+        with self.assertRaises(ValueError):
+            P.validate(with_(default_design(), sched=dict(runout_mode="smooth")))
+
+
+class FaultTiming(unittest.TestCase):
+    """Ayni ariza, farkli an: angajman penceresinde PCS kaybi sabit anli matristen cok daha kotu."""
+
+    def test_engagement_window_is_worst(self):
+        from aagsim.study import fault_time_sweep, sweep_summary
+        d = with_(default_design(), ac=dict(mass=10000, entry_speed=80))
+        rows = fault_time_sweep(d, "pcs", times=[0.0, 0.3])
+        self.assertGreater(rows[0]["metrics"]["peak_g"], rows[1]["metrics"]["peak_g"] + 2.0)
+        s = sweep_summary(d, rows)
+        self.assertEqual(s["peak_g"][0], 0.0)
+
+    def test_patch_clears_other_timed_faults(self):
+        from aagsim.study import fault_patch
+        d = with_(default_design(), faults=dict(aec_fail_time=0.5, pcs_loss_time=0.3))
+        f = with_(d, **fault_patch("twister_hidden", 0.2))
+        self.assertEqual((f.faults.aec_fail_time, f.faults.pcs_loss_time, f.faults.twister_fail_time), (-1.0, -1.0, 0.2))
+        self.assertFalse(f.ctrl.twister_detect)
+
+
 if __name__ == "__main__":
     unittest.main()

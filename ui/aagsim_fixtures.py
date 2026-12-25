@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from aagsim import default_design, run, with_          # noqa: E402
 from aagsim import params as P                          # noqa: E402
 from aagsim.cycle import cycle_time, recovery           # noqa: E402
+from aagsim.study import FAULT_KINDS, fault_patch, fault_times, speed_centers_probe  # noqa: E402
 
 CASES = [
     ("nominal", {}),
@@ -42,6 +43,14 @@ CASES = [
                                        "plate_by_weight": [0.25, 0.4, 0.6, 1.0],
                                        "assist_by_weight": [1.0, 0.9, 0.7, 0.3]},
                              "ac": {"mass": 8000, "entry_speed": 68}}),
+    ("hiz cizelgesi surekli, 20 t / 64.05", {"sched": {"runout_mode": "interp"},
+                                             "ac": {"mass": 20000, "entry_speed": 64.05}}),
+    ("hiz cizelgesi surekli, 12 t / 51", {"sched": {"runout_mode": "interp"},
+                                          "ac": {"mass": 12000, "entry_speed": 51}}),
+    ("hiz cizelgesi surekli, 26 t / 79", {"sched": {"runout_mode": "interp"},
+                                          "ac": {"mass": 26000, "entry_speed": 79}}),
+    ("PCS kaybi t=0, 10 t / 80", {"faults": {"pcs_loss_time": 0.0}, "ac": {"mass": 10000, "entry_speed": 80}}),
+    ("AEC cokmesi t=0.15, 10 t / 80", {"faults": {"aec_fail_time": 0.15}, "ac": {"mass": 10000, "entry_speed": 80}}),
     ("fren 120 kN.m, destek yok", {"brake": {"t_max": 120e3}, "sched": {"assist_by_weight": [0, 0, 0, 0]},
                                    "faults": {"pcs_loss_time": 0.6}}),
 ]
@@ -77,6 +86,11 @@ def main():
     rows, summ = recovery(default_design(), n=7)
     out["recovery"] = {"n": 7, "rows": [{k: r[k] for k in ("cycle", "temp_peak", "runout", "ok")}
                                         for r in rows], "summary": summ}
+    # ariza ani taramasi yamalari ve surekli hiz cizelgesi: JS ile birebir ayni olmali
+    out["fault_kinds"] = [list(k) for k in FAULT_KINDS]
+    out["fault_patches"] = {k: fault_patch(k, 0.35) for k, _ in FAULT_KINDS}
+    out["fault_times"] = fault_times(2.6, 0.05)
+    out["runout_probe"] = speed_centers_probe()
     print(file=sys.stderr)
     path = os.path.join(HERE, "aagsim_fixtures.json")
     with open(path, "w") as fh:

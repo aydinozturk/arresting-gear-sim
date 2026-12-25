@@ -3,6 +3,7 @@
   arrest     tek yakalama: metrik + boyutlandirma + enerji + gorev zamanlamasi
   envelope   agirlik x hiz x kaciklik zarfi: GECTI/KALDI haritasi + boyutlandirma
   faults     ariza matrisi (PCS, tek motor, tek turbin, AEC cokmesi, fren yok ...)
+  faultsweep ayni arizayi yakalamanin her aninda dener; en kotu ani bulur
   recovery   ardisik inis dizisi: cevrim suresi + su turbini isinmasi
   design     varsayilan (veya verilen) tasarimi JSON olarak yaz
 
@@ -22,7 +23,8 @@ import sys
 
 from . import params
 from .sim import run
-from .study import envelope, sizing, fault_matrix, SIZING_KEYS
+from .study import (envelope, sizing, fault_matrix, SIZING_KEYS, FAULT_KINDS, fault_times,
+                    fault_time_sweep, sweep_summary)
 from .cycle import recovery, cycle_time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -202,6 +204,42 @@ def cmd_faults(a):
     return 0
 
 
+def cmd_faultsweep(a):
+    d = load_design(a)
+    times = fault_times(a.t_end, a.step)
+    rows = fault_time_sweep(d, a.kind, times, progress=(lambda r: print(".", end="", flush=True, file=sys.stderr)))
+    print(file=sys.stderr)
+    name = dict(FAULT_KINDS)[a.kind]
+    print("ARIZA ANI TARAMASI: %s  |  %d kg, %.1f m/s, kaciklik %.1f m  |  t = 0 .. %.2f s, %.2f s adim" % (
+        name, d.ac.mass, d.ac.entry_speed, d.ac.offset, a.t_end, a.step))
+    print("   t [s]  sonuc                  kacis   tepe g  kanca kN  gerilim kN")
+    for r in rows:
+        m = r["metrics"]
+        print("  %6.2f  %-22s %6.1f  %6.2f  %8.0f  %10.0f" % (
+            r["t"], "GECTI" if r["ok"] else "KALDI " + ",".join(r["fail"]), m["runout"], m["peak_g"],
+            m["peak_hook_load"] / 1e3, m["peak_tension"] / 1e3))
+    s = sweep_summary(d, rows)
+    print()
+    for key, lab, sc, u in (("runout", "kacis", 1, "m"), ("peak_g", "tepe g", 1, "g"),
+                            ("peak_hook_load", "kanca yuku", 1e-3, "kN"), ("peak_tension", "halat gerilimi", 1e-3, "kN")):
+        t, v, frac = s[key]
+        print("  en kotu %-15s: t = %.2f s  ->  %.2f %s  (limitin %%%.0f'i)" % (lab, t, v * sc, u, 100 * frac))
+    print("  kalinan anlar      : %d / %d  %s" % (s["n_fail"], len(rows), " ".join(
+        ("%.2f-%.2f s" % sp) if sp[0] != sp[1] else ("%.2f s" % sp[0]) for sp in s["fail_spans"])))
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, a.csv or ("faultsweep-%s.csv" % a.kind))
+    with open(path, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["t", "ok", "fail", "runout", "peak_g", "peak_hook_kN", "peak_tension_kN", "track_rms"])
+        for r in rows:
+            m = r["metrics"]
+            w.writerow(["%.3f" % r["t"], int(r["ok"]), "|".join(r["fail"]), "%.2f" % m["runout"],
+                        "%.3f" % m["peak_g"], "%.1f" % (m["peak_hook_load"] / 1e3),
+                        "%.1f" % (m["peak_tension"] / 1e3), "%.3f" % m["track_rms"]])
+    print("-> " + os.path.relpath(path, ROOT))
+    return 0
+
+
 def cmd_recovery(a):
     d = load_design(a)
     rows, s = recovery(d, n=a.n, interval=a.interval, seed=a.seed)
@@ -260,6 +298,17 @@ def main(argv=None):
     common(sp)
     sp.add_argument("--csv")
     sp.set_defaults(fn=cmd_faults)
+
+    sp = sub.add_parser("faultsweep")
+    common(sp)
+    sp.add_argument("--kind", default="pcs", choices=[k for k, _ in FAULT_KINDS])
+    sp.add_argument("--mass", type=float)
+    sp.add_argument("--speed", type=float)
+    sp.add_argument("--offset", type=float)
+    sp.add_argument("--t-end", type=float, default=2.6)
+    sp.add_argument("--step", type=float, default=0.05)
+    sp.add_argument("--csv")
+    sp.set_defaults(fn=cmd_faultsweep)
 
     sp = sub.add_parser("recovery")
     common(sp)

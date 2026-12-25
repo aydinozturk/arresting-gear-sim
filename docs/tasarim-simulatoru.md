@@ -25,7 +25,9 @@ python3 -m aagsim arrest --set brake.t_max=150000 --fault pcs_loss_time=0.3
 python3 -m aagsim envelope                                # 40 noktalık zarf (~30 s)
 python3 -m aagsim faults                                  # 36 koşuluk arıza matrisi
 python3 -m aagsim recovery                                # 28 uçak / 45 s aralık
-python3 -m unittest tests.test_aagsim -v                  # 12 doğrulama testi (~10 s)
+python3 -m aagsim faultsweep --kind pcs --mass 10000 --speed 80   # arızayı her anda dene
+python3 -m aagsim arrest --set sched.runout_mode=interp  # hıza göre sürekli hedef kaçış
+python3 -m unittest tests.test_aagsim -v                  # 19 doğrulama testi (~15 s)
 ```
 
 Bağımlılık yok: yalnızca Python 3 standart kütüphanesi.
@@ -42,7 +44,7 @@ koşabilir, `designs/` altındaki dosyaları sayfaya yükleyebilirsiniz.
 JS motoru ([`ui/aagsim.js`](../ui/aagsim.js)) Python'a karşı sayı sayı doğrulanıyor:
 
 ```bash
-python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs   # 21 durum + ardışık iniş, 1215 sayı
+python3 ui/aagsim_fixtures.py && node ui/verify_aagsim.mjs   # 26 durum + ardışık iniş + tarama yamaları, 1710 sayı
 python3 ui/build.py                                          # ui/tasarim.html'i yeniden üretir
 ```
 
@@ -230,6 +232,48 @@ python3 -m aagsim recovery --set cycle.comm_fault_prob=0.15 --set twister.water_
 
 SAR 2022'deki 40 s ölçülen / 35 s eşik açığının bu modelde iletişim hatası ve yarıda kalan
 geri sarmalarla açıklanabildiğini gösteriyor; kanıt değil.
+
+### Arıza anı — aynı arıza, her an ([`out/aagsim/faultsweep-pcs.txt`](../out/aagsim/faultsweep-pcs.txt))
+
+Arıza matrisi arızayı sabit anlarda (0,3 s, 1,2 s) dener; en kötü an başka yerde olabilir.
+`faultsweep` aynı arızayı 0–2,6 s arasında 50 ms adımla dener (tezgâhta "Arıza anı" sekmesi).
+10 t / 80 m/s'de PCS kaybı:
+
+| arıza anı | tepe g | kanca yükü |
+|---|---|---|
+| arızasız | 4,27 | 513 kN |
+| t = 0 (temas anı) | **8,89** | 966 kN |
+| t = 0,3 s (matristeki nokta) | 4,59 | — |
+
+Mekanizma: ilk ~15 m'de motor tamburu tam negatif torkla (−220 kN·m) *döndürüyor*; tambur
+ataletini uçak yerine motor karşılıyor (angajman desteği). Fren ve su türbini yalnızca enerji
+yutabilir, tamburu döndüremez; bu yüzden BSC/fren yedeği bu pencerede etkisiz. AEC çökmesi de
+aynı: t = 0'da 8,6 g, t ≥ 0,4 s'de zararsız. Bu tasarımda mil ataletini 600'den 300 kg·m²'ye
+indirmek aynı arızada 10 t / 80'i 4,5 g'ye, 8 t / 70'i 3,7 g'ye indiriyor; motoru iki inverter
+kanalına bölüp birini kaybetmek tek başına yetmiyor (6,25 g).
+
+```bash
+python3 -m aagsim faultsweep --kind pcs --mass 10000 --speed 80
+python3 -m aagsim faultsweep --kind pcs --mass 10000 --speed 80 --set shaft.inertia=300
+```
+
+Ariza türleri: `pcs`, `aec`, `motor`, `twister`, `twister_hidden` (tanınmayan türbin arızası),
+`pcs_nobrake`. Taramada tasarımdaki diğer zamanlı arızalar temizlenir.
+
+### Hız sınırı uçurumu ve sürekli hız çizelgesi
+
+Varsayılan çizelgede hedef kaçış hız sınıfı içinde sabit (`sched.runout_mode = "bins"`):
+56 ve 64 m/s sınırlarında hedef 15 m sıçrıyor. 20 t'da gerçek hız 64,04 m/s iken kestirim
+63,98 çıkıyor → sınıf 1, hedef 82 m, **3,55 g**; 64,10 m/s'de kestirim 64,04 → sınıf 2,
+hedef 97 m, **2,98 g**. Kestirimdeki 6 cm/s fark 0,57 g fark yaratıyor; sınırın hemen
+altındaki *daha yavaş* uçak daha sert durduruluyor (56 m/s sınırında 0,80 g).
+
+`sched.runout_mode = "interp"` hedefi sınıf merkezleri (52, 60, 68, 76 m/s) arasında doğrusal
+ara değerle verir; 0,25 m/s adımlı taramada en büyük sıçrama 0,03 g. Ağırlık sınıflarında
+böyle bir uçurum yok (< 0,3 m): ağırlık sınıfı yalnızca türbin/motor paylaşımını seçiyor ve
+kapalı çevrim düzeltiyor; hız sınıfı ise hedefin kendisini seçiyor. Geriye uyumluluk için
+varsayılan `bins` bırakıldı; kendi tasarımınızda `interp` önerilir. Tezgâhta "Hız çizelgesi"
+sekmesi iki biçimi geçerli ağırlıkta karşılaştırır.
 
 ### Boyutlandırma (temel tasarım, zarf boyunca en büyük değerler)
 

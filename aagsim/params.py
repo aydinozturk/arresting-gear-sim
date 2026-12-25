@@ -136,6 +136,10 @@ class Schedule:
     weight_edges: List[float] = field(default_factory=lambda: [14000.0, 18000.0, 22000.0])
     speed_edges: List[float] = field(default_factory=lambda: [56.0, 64.0, 72.0])
     runout_by_speed: List[float] = field(default_factory=lambda: [66.0, 82.0, 97.0, 101.0])
+    # "bins": hedef kacis hiz sinifi icinde sabit (sinir uzerinde basamak).
+    # "interp": sinif merkezleri arasinda dogrusal; hiz kestirimindeki kucuk bir hata
+    # hedefi de kucuk degistirir. bkz. docs/tasarim-simulatoru.md "Hiz siniri ucurumu".
+    runout_mode: str = "bins"
     kp: List[List[float]] = field(default_factory=lambda: _grid(
         lambda i, j: 6.0e3 + 4.0e3 * i + 1.5e3 * j))
     ki: List[List[float]] = field(default_factory=lambda: _grid(
@@ -150,6 +154,26 @@ class Schedule:
 
     def speed_bin(self, speed):
         return sum(1 for e in self.speed_edges if speed > e)
+
+    def runout_for(self, speed, sb):
+        """Kestirilen hiz icin hedef kacis."""
+        r = self.runout_by_speed
+        if self.runout_mode != "interp" or len(r) < 2:
+            return r[sb]
+        c = speed_centers(self.speed_edges)
+        if speed <= c[0]:
+            return r[0]
+        for i in range(1, len(c)):
+            if speed <= c[i]:
+                return r[i - 1] + (r[i] - r[i - 1]) * (speed - c[i - 1]) / (c[i] - c[i - 1])
+        return r[-1]
+
+
+def speed_centers(e):
+    """Hiz siniflarinin merkezleri; uc siniflar komsu sinif genisliginin yarisi kadar disarida."""
+    w0 = (e[1] - e[0]) if len(e) >= 2 else 8.0
+    w1 = (e[-1] - e[-2]) if len(e) >= 2 else 8.0
+    return [e[0] - w0 / 2.0] + [(e[i - 1] + e[i]) / 2.0 for i in range(1, len(e))] + [e[-1] + w1 / 2.0]
 
 
 @dataclass
@@ -344,6 +368,8 @@ def validate(d: Design) -> None:
                      ("lateral", ("equal", "null")), ("overrun_policy", ("skip", "queue"))):
         if getattr(c, name) not in ok:
             raise ValueError("ctrl.%s = %r; gecerli: %s" % (name, getattr(c, name), ok))
+    if d.sched.runout_mode not in ("bins", "interp"):
+        raise ValueError("sched.runout_mode = %r; gecerli: ('bins', 'interp')" % (d.sched.runout_mode,))
 
 
 def with_(d: Design, **groups) -> Design:

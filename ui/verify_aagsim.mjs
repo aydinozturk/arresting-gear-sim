@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { defaultDesign, mergeDesign, simulate, cycleTime, recoverySteps, recoverySummary } from './aagsim.js';
+import { defaultDesign, mergeDesign, simulate, cycleTime, recoverySteps, recoverySummary,
+         FAULT_KINDS, faultPatch, faultTimes, runoutFor, speedBin } from './aagsim.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const fx = JSON.parse(readFileSync(join(HERE, 'aagsim_fixtures.json'), 'utf8'));
@@ -76,6 +77,13 @@ fx.recovery.rows.forEach((b, i) => {
 const s = recoverySummary(defaultDesign(), rows, 45.0);
 cmp('recovery.temp_max', s.temp_max, fx.recovery.summary.temp_max);
 cmp('recovery.max_cycle', s.max_cycle, fx.recovery.summary.max_cycle);
+
+// ariza ani taramasi yamalari ve surekli hiz cizelgesi
+deepEq('fault_kinds.keys', FAULT_KINDS.map(k => k[0]), fx.fault_kinds.map(k => k[0]));
+for (const [k] of FAULT_KINDS) deepEq('fault_patch.' + k, faultPatch(k, 0.35), fx.fault_patches[k]);
+deepEq('fault_times', faultTimes(2.6, 0.05), fx.fault_times);
+const sc = mergeDesign(defaultDesign(), { sched: { runout_mode: 'interp' } }).sched;
+for (const [v, b] of fx.runout_probe) cmp('runout_for(' + v + ')', runoutFor(sc, v, speedBin(sc, v)), b);
 
 console.log('\n' + checked + ' sayi karsilastirildi, ' + bad + ' fark (goreli tolerans ' + REL + ')');
 process.exit(bad ? 1 : 0);
