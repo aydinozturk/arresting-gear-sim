@@ -4,7 +4,7 @@
 
 *Aircraft carrier arresting gear (AAG-style) simulator and design bench: water twister, induction motors, mechanical brake, real-time control software, tailhook arrest sizing*
 
-**[▶ Open the design bench](https://aag.aydinozturk.com)** · [real-time software bench (v1)](https://aag.aydinozturk.com/simulator.html)
+**[▶ Open the design bench](https://aag.aydinozturk.com)** · [user guide (Turkish)](docs/kullanim-kilavuzu.md) ([PDF](docs/kullanim-kilavuzu.pdf)) · [real-time software bench (v1)](https://aag.aydinozturk.com/simulator.html)
 
 A closed-loop simulation of a carrier aircraft **arresting gear**, written to answer a
 software question rather than a physics one: **which real-time properties actually matter,

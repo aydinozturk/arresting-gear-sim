@@ -47,6 +47,7 @@ jobs:
           cp ui/simulator.html _site/simulator.html
           cp ui/site/robots.txt ui/site/sitemap.xml _site/
           cp docs/img/og-tasarim.jpg _site/og-tasarim.jpg
+          cp docs/kullanim-kilavuzu.pdf _site/kullanim-kilavuzu.pdf
           cp docs/img/bench-nominal.jpg _site/og-rt.jpg
           echo aag.aydinozturk.com > _site/CNAME
 

@@ -4,7 +4,7 @@
 
 *Türkçe · [English](README.en.md)*
 
-**[▶ Tasarım tezgâhını aç](https://aag.aydinozturk.com)** · [gerçek zamanlı yazılım tezgâhı (v1)](https://aag.aydinozturk.com/simulator.html)
+**[▶ Tasarım tezgâhını aç](https://aag.aydinozturk.com)** · [📘 Kullanım kılavuzu](docs/kullanim-kilavuzu.md) ([PDF](docs/kullanim-kilavuzu.pdf)) · [gerçek zamanlı yazılım tezgâhı (v1)](https://aag.aydinozturk.com/simulator.html)
 
 Bir uçak gemisi **yakalama sisteminin** (arresting gear) kapalı çevrim simülasyonu.
 Amaç bir fizik sorusunu değil, bir yazılım sorusunu yanıtlamak:
